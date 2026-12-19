@@ -470,8 +470,7 @@ function openCalibrationOf(list) {
   for (var i = 0; i < (list || []).length; i++) {
     var c = list[i];
     if (String(c.Voided) === 'TRUE') continue;
-    if (String(c.Status || '') === 'Completed') continue;
-    return c;
+    if (String(c.Status || '').trim() === 'InProgress') return c;
   }
   return null;
 }
