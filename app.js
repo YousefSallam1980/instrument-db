@@ -866,12 +866,15 @@ function renderUpcoming() {
     if (!list.length) { body.appendChild(make('p', 'sub', t('stateOk'))); return; }
     body.appendChild(table([t('assetTag'), t('model'), t('serial'), t('nextCal'), t('status')],
       list.map(function (d) {
-        var tr = deviceRow(d, null);
-        tr.removeChild(tr.lastChild);
         var td = make('td');
         td.appendChild(make('span', calClass(d), calLabel(d)));
-        tr.appendChild(td);
-        return tr;
+        return [
+          textCell(d.AssetTag || d.DeviceID),
+          textCell((d.Manufacturer ? d.Manufacturer + ' ' : '') + (d.Model || '')),
+          textCell(d.SerialNumber, true),
+          textCell(d.NextCalibrationDate, true),
+          td
+        ];
       })));
   });
 }
