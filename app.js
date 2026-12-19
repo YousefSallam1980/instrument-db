@@ -56,7 +56,15 @@ var I18N = {
     authRequired: 'محتاج تسجيل دخول.', notAuthorized: 'غير مصرح لك بالدخول.',
     userInactive: 'حسابك موقوف.', network: 'مشكلة في الاتصال. جرّب تاني.',
     generic: 'حصل خطأ.', forbidden: 'العملية دي مش مسموحة لحسابك.',
-    fileTooBig: 'الملف أكبر من ٥ ميجا.', footer: 'الإصدار'
+    fileTooBig: 'الملف أكبر من ٥ ميجا.', footer: 'الإصدار',
+    handoverTitle: 'تسليم الجهاز للوكالة', completeTitle: 'استلام الجهاز من الوكالة',
+    receiptNumber: 'رقم إيصال التسليم', vendorAuto: 'الوكالة (من العقد)',
+    noContract: 'الجهاز مش مربوط بعقد، فالوكالة هتتسجل فاضية.',
+    openCalExists: 'فيه معايرة مفتوحة للجهاز ده بالفعل.',
+    nextAutoHint: 'افتراضي: ٣ شهور ناقص يوم، وتقدر تغيّره.',
+    receiptHint: 'افتراضي: نفس تاريخ المعايرة.',
+    completeBtn: 'إتمام المعايرة', handoverBtn: 'تسليم للوكالة',
+    stage1Done: 'تم التسليم. كمّل بيانات الاستلام.'
   },
   en: {
     dir: 'ltr', lang: 'en',
@@ -103,6 +111,14 @@ var I18N = {
     authRequired: 'Sign-in required.', notAuthorized: 'You are not authorised to sign in.',
     userInactive: 'Your account is suspended.', network: 'Connection problem. Try again.',
     generic: 'Something went wrong.', forbidden: 'Your account cannot do this.',
+    handoverTitle: 'Hand device to vendor', completeTitle: 'Receive device from vendor',
+    receiptNumber: 'Hand-over receipt number', vendorAuto: 'Vendor (from contract)',
+    noContract: 'This device has no contract, so the vendor will be stored empty.',
+    openCalExists: 'This device already has a calibration in progress.',
+    nextAutoHint: 'Default: 3 months minus one day, editable.',
+    receiptHint: 'Default: same as the calibration date.',
+    completeBtn: 'Complete calibration', handoverBtn: 'Hand over to vendor',
+    stage1Done: 'Handed over. Now fill in the return details.',
     fileTooBig: 'The file is larger than 5 MB.', footer: 'Version'
   }
 };
@@ -435,10 +451,14 @@ function renderDetail() {
   }
   var actions = make('div', 'row');
   actions.appendChild(btn(t('back'), 'ghost', function () { route(); }));
-  actions.appendChild(btn(t('newCalibration'), 'primary', function () { renderCalibrationForm(); }));
+  var openCal = openCalibrationOf(state.calibrations);
+  if (openCal) {
+    actions.appendChild(btn(t('completeBtn'), 'primary', function () { renderCompleteForm(openCal); }));
+  } else {
+    actions.appendChild(btn(t('handoverBtn'), 'primary', function () { renderHandoverForm(); }));
+  }
   c.appendChild(actions);
   host.appendChild(c);
-  if (state.showCalForm) renderCalibrationForm();
 }
 
 /* ----------------------------- calibration form --------------------------- */
@@ -446,10 +466,55 @@ function renderDetail() {
 function latinOnly(v) { return /^[\x20-\x7E]*$/.test(v); }
 function dateOk(v) { return /^\d{4}-\d{2}-\d{2}$/.test(v); }
 
-function renderCalibrationForm() {
-  state.showCalForm = true;
+function openCalibrationOf(list) {
+  for (var i = 0; i < (list || []).length; i++) {
+    var c = list[i];
+    if (String(c.Voided) === 'TRUE') continue;
+    if (String(c.Status || '') === 'Completed') continue;
+    return c;
+  }
+  return null;
+}
+
+/* Default next calibration: the day before the same day three months later. */
+function addMonthsMinusDay(v) {
+  if (!dateOk(v)) return '';
+  var p = v.split('-');
+  var y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
+  var tm = m + 3, ty = y + Math.floor((tm - 1) / 12), tmon = ((tm - 1) % 12) + 1;
+  var last = new Date(ty, tmon, 0).getDate();
+  var dt = new Date(ty, tmon - 1, Math.min(d, last));
+  dt.setDate(dt.getDate() - 1);
+  var mm = ('0' + (dt.getMonth() + 1)).slice(-2), dd = ('0' + dt.getDate()).slice(-2);
+  return dt.getFullYear() + '-' + mm + '-' + dd;
+}
+
+function todayIso() {
+  var n = new Date(), mm = ('0' + (n.getMonth() + 1)).slice(-2), dd = ('0' + n.getDate()).slice(-2);
+  return n.getFullYear() + '-' + mm + '-' + dd;
+}
+
+function newIdem() {
+  return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random();
+}
+
+function calField(body, key, type, latin, hint) {
+  var wrap = make('label', 'field vertical');
+  wrap.appendChild(make('span', 'k', t(key)));
+  var inp = make('input', '');
+  inp.type = type || 'text';
+  if (type === 'date') inp.placeholder = 'yyyy-mm-dd';
+  inp.dataset.latin = latin ? '1' : '0';
+  wrap.appendChild(inp);
+  if (hint) wrap.appendChild(make('span', 'sub', hint));
+  body.appendChild(wrap);
+  return inp;
+}
+
+/* Stage 1: hand the device over to the vendor. */
+function renderHandoverForm() {
   var host = el('viewHost');
-  var c = card(t('newCalibration'));
+  var c = card(t('handoverTitle'));
   c.id = 'calCard';
   host.appendChild(c);
   var body = make('div');
@@ -457,25 +522,79 @@ function renderCalibrationForm() {
   var msg = make('div', 'msg hidden');
   c.appendChild(msg);
 
-  function input(key, type, latin) {
-    var wrap = make('label', 'field vertical');
-    wrap.appendChild(make('span', 'k', t(key)));
-    var inp = make('input', '');
-    inp.type = type || 'text';
-    if (type === 'date') inp.placeholder = 'yyyy-mm-dd';
-    inp.dataset.latin = latin ? '1' : '0';
-    wrap.appendChild(inp);
-    body.appendChild(wrap);
-    return inp;
+  var receipt = calField(body, 'receiptNumber', 'text', true, null);
+  var delivery = calField(body, 'deliveryDate', 'date', false, null);
+  delivery.value = todayIso();
+
+  var actions = make('div', 'row');
+  var save = btn(t('save'), 'primary');
+  actions.appendChild(save);
+  actions.appendChild(btn(t('cancel'), 'ghost', function () { clear(c); }));
+  c.appendChild(actions);
+
+  save.addEventListener('click', function () {
+    var rv = receipt.value.trim();
+    if (rv && !latinOnly(rv)) { setMsg(msg, t('latinOnly')); return; }
+    if (!rv) { setMsg(msg, t('required') + ' (' + t('receiptNumber') + ')'); return; }
+    var dv = delivery.value.trim();
+    if (!dv) { setMsg(msg, t('required') + ' (' + t('deliveryDate') + ')'); return; }
+    if (!dateOk(dv)) { setMsg(msg, t('badDate')); return; }
+    save.disabled = true; save.textContent = t('saving');
+    api('calibration.handover', {
+      DeviceID: state.device.DeviceID, ReceiptNumber: rv, DeliveryDate: dv, IdempotencyKey: newIdem()
+    }).then(function (res) {
+      save.disabled = false; save.textContent = t('save');
+      if (res && res.ok) {
+        clear(c);
+        openDevice(state.device.DeviceID);
+        setTimeout(function () {
+          var fresh = openCalibrationOf(state.calibrations) || { ReceiptNumber: rv };
+          renderCompleteForm(fresh);
+        }, 400);
+      } else {
+        setMsg(msg, errorText(res && res.code));
+      }
+    });
+  });
+}
+
+/* Stage 2: receive the device back and record the calibration. */
+function renderCompleteForm(openCal) {
+  var host = el('viewHost');
+  var c = card(t('completeTitle'));
+  c.id = 'calCard';
+  host.appendChild(c);
+  var body = make('div');
+  c.appendChild(body);
+  var msg = make('div', 'msg hidden');
+  c.appendChild(msg);
+
+  var d = state.device || {};
+  if (openCal && openCal.ReceiptNumber) {
+    body.appendChild(make('p', 'sub', t('receiptNumber') + ': ' + openCal.ReceiptNumber));
+  }
+  if (!d.ContractID) {
+    var warn = make('p', 'msg');
+    warn.textContent = t('noContract');
+    body.appendChild(warn);
+  } else {
+    body.appendChild(make('p', 'sub', t('vendorAuto') + ': ' + d.ContractID));
   }
 
-  var cert = input('certNumber', 'text', true);
-  var calDate = input('calDate', 'date', false);
-  var nextDate = input('nextDate', 'date', false);
-  var vendor = input('vendor', 'text', true);
-  var sentDate = input('sentDate', 'date', false);
-  var receiptDate = input('receiptDate', 'date', false);
-  var deliveryDate = input('deliveryDate', 'date', false);
+  var calDate = calField(body, 'calDate', 'date', false, null);
+  calDate.value = todayIso();
+  var receiptDate = calField(body, 'receiptDate', 'date', false, t('receiptHint'));
+  var nextDate = calField(body, 'nextDate', 'date', false, t('nextAutoHint'));
+  var cert = calField(body, 'certNumber', 'text', true, null);
+
+  receiptDate.value = calDate.value;
+  nextDate.value = addMonthsMinusDay(calDate.value);
+
+  calDate.addEventListener('change', function () {
+    if (!dateOk(calDate.value)) return;
+    receiptDate.value = calDate.value;
+    nextDate.value = addMonthsMinusDay(calDate.value);
+  });
 
   var maintWrap = make('label', 'field vertical');
   maintWrap.appendChild(make('span', 'k', t('maintenance')));
@@ -486,8 +605,10 @@ function renderCalibrationForm() {
   maintWrap.appendChild(maint);
   body.appendChild(maintWrap);
 
-  var cost = input('cost', 'number', false);
-  var maintNotes = input('maintNotes', 'text', false);
+  var cost = calField(body, 'cost', 'number', false, null);
+  var maintNotes = calField(body, 'maintNotes', 'text', false, null);
+  cost.disabled = true;
+  maint.addEventListener('change', function () { cost.disabled = maint.value !== 'Y'; });
 
   var fileWrap = make('label', 'field vertical');
   fileWrap.appendChild(make('span', 'k', t('certificate')));
@@ -497,31 +618,19 @@ function renderCalibrationForm() {
   fileWrap.appendChild(file);
   body.appendChild(fileWrap);
 
-  cost.disabled = true;
-  maint.addEventListener('change', function () { cost.disabled = maint.value !== 'Y'; });
-
   var actions = make('div', 'row');
   var save = btn(t('save'), 'primary');
   actions.appendChild(save);
-  actions.appendChild(btn(t('cancel'), 'ghost', function () {
-    state.showCalForm = false;
-    clear(c);
-  }));
+  actions.appendChild(btn(t('cancel'), 'ghost', function () { clear(c); }));
   c.appendChild(actions);
 
   save.addEventListener('click', function () {
     var payload = { DeviceID: state.device.DeviceID, HadMaintenance: maint.value };
     var certValue = cert.value.trim();
-    var vendorValue = vendor.value.trim();
-    if ((certValue && !latinOnly(certValue)) || (vendorValue && !latinOnly(vendorValue))) {
-      setMsg(msg, t('latinOnly')); return;
-    }
+    if (certValue && !latinOnly(certValue)) { setMsg(msg, t('latinOnly')); return; }
     if (!certValue) { setMsg(msg, t('required') + ' (' + t('certNumber') + ')'); return; }
     payload.CertificateNumber = certValue;
-    if (vendorValue) payload.Vendor = vendorValue;
-
-    var dates = [[calDate, 'CalibrationDate'], [nextDate, 'NextCalibrationDate'], [sentDate, 'SentDate'],
-      [receiptDate, 'ReceiptDate'], [deliveryDate, 'DeliveryDate']];
+    var dates = [[calDate, 'CalibrationDate'], [nextDate, 'NextCalibrationDate'], [receiptDate, 'ReceiptDate']];
     for (var i = 0; i < dates.length; i++) {
       var v = dates[i][0].value.trim();
       if (!v) continue;
@@ -539,15 +648,13 @@ function renderCalibrationForm() {
     if (maintNotes.value.trim()) payload.MaintenanceNotes = maintNotes.value.trim();
 
     var finish = function () {
-      payload.IdempotencyKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random();
-      save.disabled = true;
-      save.textContent = t('saving');
-      api('calibration.record', payload).then(function (res) {
-        save.disabled = false;
-        save.textContent = t('save');
+      payload.IdempotencyKey = newIdem();
+      save.disabled = true; save.textContent = t('saving');
+      api('calibration.complete', payload).then(function (res) {
+        save.disabled = false; save.textContent = t('save');
         if (res && res.ok) {
           setMsg(msg, t('saved'), true);
-          state.showCalForm = false;
+          clear(c);
           openDevice(state.device.DeviceID);
         } else {
           setMsg(msg, errorText(res && res.code));
