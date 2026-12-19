@@ -244,8 +244,37 @@ function api(action, payload) {
 
 /* ---------------------------------- auth ---------------------------------- */
 
+var TOKEN_KEY = 'idb.token';
+
+function jwtExp(token) {
+  try {
+    var part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    var json = JSON.parse(atob(part + '==='.slice((part.length + 3) % 4)));
+    return json.exp ? json.exp * 1000 : 0;
+  } catch (e) { return 0; }
+}
+
+function saveToken(t) {
+  try { sessionStorage.setItem(TOKEN_KEY, JSON.stringify({ token: t, exp: jwtExp(t) })); } catch (e) {}
+}
+
+function readToken() {
+  try {
+    var raw = sessionStorage.getItem(TOKEN_KEY);
+    if (!raw) return null;
+    var o = JSON.parse(raw);
+    if (!o || !o.token || !o.exp || o.exp - Date.now() < 60000) { sessionStorage.removeItem(TOKEN_KEY); return null; }
+    return o.token;
+  } catch (e) { return null; }
+}
+
+function clearToken() {
+  try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+}
+
 function afterSignIn(credential) {
   state.token = credential;
+  saveToken(credential);
   el('signinMsg').classList.add('hidden');
   api('whoami', {}).then(function (res) {
     if (res && res.ok) {
@@ -263,6 +292,7 @@ function afterSignIn(credential) {
 
 function signOut() {
   state.token = null;
+  clearToken();
   state.user = null;
   el('appCard').classList.add('hidden');
   el('workArea').classList.add('hidden');
@@ -278,7 +308,7 @@ function renderGoogleButton() {
   google.accounts.id.initialize({
     client_id: CONFIG.clientId,
     callback: function (response) { afterSignIn(response.credential); },
-    auto_select: false,
+    auto_select: true,
     ux_mode: 'popup'
   });
   google.accounts.id.renderButton(el('gsi'), {
@@ -1007,6 +1037,9 @@ function boot() {
     if (!state.user) renderGoogleButton();
   });
   el('signOutBtn').addEventListener('click', signOut);
+
+  var stored = readToken();
+  if (stored) afterSignIn(stored);
 
   var tries = 0;
   var timer = setInterval(function () {
