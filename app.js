@@ -108,7 +108,7 @@ function applyLang(lang) {
   el('brandSub').textContent = t('brandSub');
   el('signinTitle').textContent = t('signinTitle');
   el('signinSub').textContent = t('signinSub');
-  el('langBtn').textContent = t('langBtn');
+  el('langBtn').textContent = lang === 'ar' ? 'EN' : 'ع';
   el('signOutBtn').textContent = t('signOut');
   el('footer').textContent = t('footer') + ' ' + CONFIG.appVersion;
   if (state.user) {
