@@ -147,6 +147,7 @@ function table(headers, rows) {
   tbl.appendChild(thead);
   var tbody = make('tbody');
   rows.forEach(function (cells) {
+    if (cells && cells.nodeType === 1) { tbody.appendChild(cells); return; }
     var tr = make('tr');
     cells.forEach(function (c) {
       if (c && c.nodeType === 1) tr.appendChild(c); else tr.appendChild(textCell(c));
