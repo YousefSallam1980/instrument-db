@@ -403,7 +403,7 @@ function fieldRow(labelKey, value) {
 }
 
 function openDevice(deviceId) {
-  api('device.get', { DeviceID: deviceId }).then(function (res) {
+  return api('device.get', { DeviceID: deviceId }).then(function (res) {
     if (!res || !res.ok) return;
     state.device = res.data.device;
     state.calibrations = res.data.calibrations || [];
@@ -545,11 +545,9 @@ function renderHandoverForm() {
       save.disabled = false; save.textContent = t('save');
       if (res && res.ok) {
         clear(c);
-        openDevice(state.device.DeviceID);
-        setTimeout(function () {
-          var fresh = openCalibrationOf(state.calibrations) || { ReceiptNumber: rv };
-          renderCompleteForm(fresh);
-        }, 400);
+        openDevice(state.device.DeviceID).then(function () {
+          renderCompleteForm(openCalibrationOf(state.calibrations) || { ReceiptNumber: rv });
+        });
       } else {
         setMsg(msg, errorText(res && res.code));
       }
