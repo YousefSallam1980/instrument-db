@@ -16,72 +16,102 @@ var I18N = {
     brand: 'قاعدة بيانات الأجهزة', brandSub: 'إدارة أجهزة المساحة',
     signinTitle: 'تسجيل الدخول',
     signinSub: 'ادخل بحساب Google المسجل عند المدير. مفيش تسجيل ذاتي.',
-    signedInAs: 'مسجل الدخول',
-    roleAdmin: 'مدير', roleLeader: 'قائد فريق',
-    signOut: 'تسجيل الخروج',
-    myDevices: 'أجهزتي', openProject: 'المشروع', storeAvailable: 'متاح في المخزن',
-    noDevices: 'مفيش أجهزة في مشروعك.',
+    signedInAs: 'مسجل الدخول', roleAdmin: 'مدير', roleLeader: 'قائد فريق', signOut: 'تسجيل الخروج',
+    navDevices: 'أجهزتي', navAllDevices: 'كل الأجهزة', navProjects: 'المشاريع',
+    navTransfers: 'التحويلات', navMovement: 'سجل الحركة', navAudit: 'سجل العمليات',
+    navUpcoming: 'المعايرة القادمة',
+    myDevices: 'أجهزتي', allDevices: 'كل الأجهزة', openProject: 'المشروع',
+    storeAvailable: 'متاح في المخزن', noDevices: 'مفيش أجهزة.',
     assetTag: 'رقم الملصق', serial: 'السيريال', type: 'النوع', maker: 'الشركة', model: 'الموديل',
     status: 'الحالة', holder: 'الحيازة', lastCal: 'آخر معايرة', nextCal: 'المعايرة القادمة',
-    notes: 'ملاحظات', contract: 'العقد', purchase: 'تاريخ الشراء', warranty: 'نهاية الضمان',
+    notes: 'ملاحظات', contract: 'العقد', project: 'المشروع', projectName: 'اسم المشروع',
     back: 'رجوع', details: 'تفاصيل الجهاز', calibrations: 'سجل المعايرات',
-    newCalibration: 'تسجيل معايرة', sendToVendor: 'إرسال للوكالة',
+    newCalibration: 'تسجيل معايرة',
     certNumber: 'رقم الشهادة', calDate: 'تاريخ المعايرة', nextDate: 'المعايرة القادمة',
     vendor: 'الوكالة', sentDate: 'تاريخ الخروج للوكالة', receiptDate: 'تاريخ استلام الإيصال',
     deliveryDate: 'تاريخ الاستلام من الوكالة', maintenance: 'فيه صيانة؟', yes: 'نعم', no: 'لا',
-    cost: 'تكلفة الصيانة', currency: 'العملة', maintNotes: 'ملاحظات الصيانة',
+    cost: 'تكلفة الصيانة', maintNotes: 'ملاحظات الصيانة',
     certificate: 'صورة الشهادة (JPG أو PNG أو PDF حتى 5 ميجا)',
-    save: 'حفظ', saving: 'جاري الحفظ...', cancel: 'إلغاء',
-    latinOnly: 'هذا الحقل بالإنجليزي فقط (حروف لاتينية).',
-    required: 'مطلوب.', badDate: 'التاريخ لازم يكون yyyy-mm-dd.',
-    nextAfterCal: 'تاريخ المعايرة القادمة لازم يكون بعد تاريخ المعايرة.',
-    saved: 'اتسجلت المعايرة.',
-    stateNone: 'غير مسجلة', stateOk: 'سارية', stateDue30: 'بعد ٣٠ يوم', stateDue60: 'بعد ٦٠ يوم', stateOverdue: 'فاتت',
+    save: 'حفظ', saving: 'جاري الحفظ...', cancel: 'إلغاء', close: 'قفل', reopen: 'إعادة فتح',
+    create: 'إنشاء', add: 'إضافة', assign: 'تعيين', approve: 'موافقة', reject: 'رفض',
+    confirmReceipt: 'تأكيد الاستلام', lead: 'القائد', openedAt: 'تاريخ الفتح',
+    closedAt: 'تاريخ القفل', closedBy: 'قفله', devices: 'الأجهزة', actions: 'إجراءات',
+    noLead: 'بدون قائد', projectClosed: 'مقفول', projectOpen: 'مفتوح',
+    requestId: 'رقم الطلب', device: 'الجهاز', from: 'من', to: 'إلى', state: 'الحالة',
+    requestedBy: 'طلبه', requestedAt: 'تاريخ الطلب', reason: 'السبب', decisionNote: 'ملاحظة القرار',
+    pending: 'بانتظار المدير', approved: 'موافق عليه', completed: 'مكتمل',
+    rejectedAdmin: 'مرفوض من المدير', rejectedReceiver: 'مرفوض من المستقبل',
+    cancelled: 'ملغي', expired: 'منتهي', noTransfers: 'مفيش تحويلات.',
+    movementType: 'نوع الحركة', movedAt: 'الوقت', by: 'بواسطة',
+    initialAssignment: 'إسناد أولي', transfer: 'تحويل', correction: 'تصحيح', autoReturn: 'رجوع تلقائي',
+    logId: 'رقم', at: 'الوقت', email: 'المستخدم', actorType: 'النوع', action: 'العملية',
+    entityType: 'النوع', entityId: 'المعرّف', detailsLabel: 'تفاصيل', noLogs: 'مفيش سجلات.',
+    upcomingTitle: 'المعايرة القادمة', overdue: 'فاتت', due30: 'بعد ٣٠ يوم', due60: 'بعد ٦٠ يوم',
+    stateNone: 'غير مسجلة', stateOk: 'سارية', stateOverdue: 'فاتت',
     stActive: 'شغال', stInTransit: 'في التحويل', stInCalibration: 'عند الوكالة', stRetired: 'خارج الخدمة',
     voided: 'ملغاة', days: 'يوم',
+    latinOnly: 'هذا الحقل بالإنجليزي فقط (حروف لاتينية).', required: 'مطلوب.',
+    badDate: 'التاريخ لازم يكون yyyy-mm-dd.', nextAfterCal: 'تاريخ المعايرة القادمة لازم يكون بعد تاريخ المعايرة.',
+    saved: 'تم الحفظ.', done: 'تم.', failed: 'فشل: ',
     authRequired: 'محتاج تسجيل دخول.', notAuthorized: 'غير مصرح لك بالدخول.',
     userInactive: 'حسابك موقوف.', network: 'مشكلة في الاتصال. جرّب تاني.',
-    generic: 'حصل خطأ.', noOpenProject: 'مش عندك مشروع مفتوح، بتشوف الأرشيف فقط.',
-    forbidden: 'العملية دي مش مسموحة لحسابك.', fileTooBig: 'الملف أكبر من ٥ ميجا.',
-    footer: 'الإصدار'
+    generic: 'حصل خطأ.', forbidden: 'العملية دي مش مسموحة لحسابك.',
+    fileTooBig: 'الملف أكبر من ٥ ميجا.', footer: 'الإصدار'
   },
   en: {
     dir: 'ltr', lang: 'en',
     brand: 'Instrument DB', brandSub: 'Survey instrument management',
     signinTitle: 'Sign in',
     signinSub: 'Use the Google account your manager registered. There is no self sign-up.',
-    signedInAs: 'Signed in',
-    roleAdmin: 'Admin', roleLeader: 'Team leader',
-    signOut: 'Sign out',
-    myDevices: 'My devices', openProject: 'Project', storeAvailable: 'Available in store',
-    noDevices: 'No devices in your project.',
+    signedInAs: 'Signed in', roleAdmin: 'Admin', roleLeader: 'Team leader', signOut: 'Sign out',
+    navDevices: 'My devices', navAllDevices: 'All devices', navProjects: 'Projects',
+    navTransfers: 'Transfers', navMovement: 'Movement log', navAudit: 'Audit log',
+    navUpcoming: 'Upcoming calibrations',
+    myDevices: 'My devices', allDevices: 'All devices', openProject: 'Project',
+    storeAvailable: 'Available in store', noDevices: 'No devices.',
     assetTag: 'Asset tag', serial: 'Serial', type: 'Type', maker: 'Manufacturer', model: 'Model',
     status: 'Status', holder: 'Holder', lastCal: 'Last calibration', nextCal: 'Next calibration',
-    notes: 'Notes', contract: 'Contract', purchase: 'Purchase date', warranty: 'Warranty end',
+    notes: 'Notes', contract: 'Contract', project: 'Project', projectName: 'Project name',
     back: 'Back', details: 'Device detail', calibrations: 'Calibration history',
-    newCalibration: 'Record calibration', sendToVendor: 'Send to vendor',
+    newCalibration: 'Record calibration',
     certNumber: 'Certificate number', calDate: 'Calibration date', nextDate: 'Next calibration',
     vendor: 'Vendor', sentDate: 'Sent date', receiptDate: 'Receipt date',
     deliveryDate: 'Delivery date', maintenance: 'Had maintenance?', yes: 'Yes', no: 'No',
-    cost: 'Maintenance cost', currency: 'Currency', maintNotes: 'Maintenance notes',
+    cost: 'Maintenance cost', maintNotes: 'Maintenance notes',
     certificate: 'Certificate image (JPG, PNG or PDF up to 5 MB)',
-    save: 'Save', saving: 'Saving...', cancel: 'Cancel',
-    latinOnly: 'This field accepts Latin characters only.',
-    required: 'Required.', badDate: 'Date must be yyyy-mm-dd.',
-    nextAfterCal: 'Next calibration must be after the calibration date.',
-    saved: 'Calibration recorded.',
-    stateNone: 'Not recorded', stateOk: 'Valid', stateDue30: 'Due in 30 days', stateDue60: 'Due in 60 days', stateOverdue: 'Overdue',
+    save: 'Save', saving: 'Saving...', cancel: 'Cancel', close: 'Close', reopen: 'Reopen',
+    create: 'Create', add: 'Add', assign: 'Assign', approve: 'Approve', reject: 'Reject',
+    confirmReceipt: 'Confirm receipt', lead: 'Lead', openedAt: 'Opened',
+    closedAt: 'Closed', closedBy: 'Closed by', devices: 'Devices', actions: 'Actions',
+    noLead: 'No lead', projectClosed: 'Closed', projectOpen: 'Open',
+    requestId: 'Request', device: 'Device', from: 'From', to: 'To', state: 'State',
+    requestedBy: 'Requested by', requestedAt: 'Requested', reason: 'Reason', decisionNote: 'Decision note',
+    pending: 'Waiting for admin', approved: 'Approved', completed: 'Completed',
+    rejectedAdmin: 'Rejected by admin', rejectedReceiver: 'Rejected by receiver',
+    cancelled: 'Cancelled', expired: 'Expired', noTransfers: 'No transfers.',
+    movementType: 'Movement', movedAt: 'When', by: 'By',
+    initialAssignment: 'Initial assignment', transfer: 'Transfer', correction: 'Correction', autoReturn: 'Auto return',
+    logId: '#', at: 'When', email: 'User', actorType: 'Actor', action: 'Action',
+    entityType: 'Entity type', entityId: 'Entity id', detailsLabel: 'Details', noLogs: 'No log rows.',
+    upcomingTitle: 'Upcoming calibrations', overdue: 'Overdue', due30: 'Due in 30 days', due60: 'Due in 60 days',
+    stateNone: 'Not recorded', stateOk: 'Valid', stateOverdue: 'Overdue',
     stActive: 'Active', stInTransit: 'In transit', stInCalibration: 'At vendor', stRetired: 'Retired',
     voided: 'Voided', days: 'days',
+    latinOnly: 'This field accepts Latin characters only.', required: 'Required.',
+    badDate: 'Date must be yyyy-mm-dd.', nextAfterCal: 'Next calibration must be after the calibration date.',
+    saved: 'Saved.', done: 'Done.', failed: 'Failed: ',
     authRequired: 'Sign-in required.', notAuthorized: 'You are not authorised to sign in.',
     userInactive: 'Your account is suspended.', network: 'Connection problem. Try again.',
-    generic: 'Something went wrong.', noOpenProject: 'You have no open project; archive only.',
-    forbidden: 'Your account cannot do this.', fileTooBig: 'The file is larger than 5 MB.',
-    footer: 'Version'
+    generic: 'Something went wrong.', forbidden: 'Your account cannot do this.',
+    fileTooBig: 'The file is larger than 5 MB.', footer: 'Version'
   }
 };
 
-var state = { token: null, user: null, lang: 'ar', theme: 'light', devices: [], device: null, calibrations: [], view: 'list', busy: false };
+var state = {
+  token: null, user: null, lang: 'ar', theme: 'light',
+  view: 'devices', devices: [], device: null, calibrations: [],
+  project: null, storeAvailable: 0, users: [], projects: [], transfers: []
+};
 
 function t(key) {
   var table = I18N[state.lang] || I18N.ar;
@@ -89,21 +119,58 @@ function t(key) {
 }
 
 function el(id) { return document.getElementById(id); }
-
 function clear(node) { while (node && node.firstChild) node.removeChild(node.firstChild); }
-
 function make(tag, cls, text) {
   var n = document.createElement(tag);
   if (cls) n.className = cls;
   if (text !== undefined && text !== null) n.textContent = String(text);
   return n;
 }
+function btn(label, cls, onClick) {
+  var b = make('button', cls || 'ghost', label);
+  b.type = 'button';
+  if (onClick) b.addEventListener('click', onClick);
+  return b;
+}
+function textCell(text, mono) {
+  var td = make('td', mono ? 'mono' : '');
+  td.setAttribute('dir', 'auto');
+  td.textContent = text === null || text === undefined || text === '' ? '—' : String(text);
+  return td;
+}
+function table(headers, rows) {
+  var tbl = make('table', 'grid');
+  var thead = make('thead');
+  var hr = make('tr');
+  headers.forEach(function (h) { hr.appendChild(make('th', '', h)); });
+  thead.appendChild(hr);
+  tbl.appendChild(thead);
+  var tbody = make('tbody');
+  rows.forEach(function (cells) {
+    var tr = make('tr');
+    cells.forEach(function (c) {
+      if (c && c.nodeType === 1) tr.appendChild(c); else tr.appendChild(textCell(c));
+    });
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody);
+  return tbl;
+}
+function card(title, subText) {
+  var c = make('div', 'card');
+  if (title) c.appendChild(make('h2', '', title));
+  if (subText) c.appendChild(make('p', 'sub', subText));
+  return c;
+}
+function setMsg(node, text, ok) {
+  node.textContent = text || '';
+  node.className = text ? ('msg ' + (ok ? 'ok' : 'error')) : 'msg hidden';
+}
 
 function applyLang(lang) {
   state.lang = lang;
-  var html = document.documentElement;
-  html.lang = I18N[lang].lang;
-  html.dir = I18N[lang].dir;
+  document.documentElement.lang = I18N[lang].lang;
+  document.documentElement.dir = I18N[lang].dir;
   el('brand').firstChild.nodeValue = t('brand') + ' ';
   el('brandSub').textContent = t('brandSub');
   el('signinTitle').textContent = t('signinTitle');
@@ -111,11 +178,7 @@ function applyLang(lang) {
   el('langBtn').textContent = lang === 'ar' ? 'EN' : 'ع';
   el('signOutBtn').textContent = t('signOut');
   el('footer').textContent = t('footer') + ' ' + CONFIG.appVersion;
-  if (state.user) {
-    renderUser();
-    if (state.view === 'detail' && state.device) renderDetail();
-    else renderList();
-  }
+  if (state.user) { renderUser(); renderNav(); route(); }
   try { localStorage.setItem('instrumentdb.lang', lang); } catch (e) {}
 }
 
@@ -127,23 +190,19 @@ function applyTheme(theme) {
 }
 
 function renderUser() {
-  var u = state.user;
   clear(el('whoami'));
   el('whoami').appendChild(make('span', '', t('signedInAs') + ': '));
-  el('whoami').appendChild(make('b', '', u.email));
-  el('roleBadge').textContent = u.role === 'Admin' ? t('roleAdmin') : t('roleLeader');
+  el('whoami').appendChild(make('b', '', state.user.email));
+  el('roleBadge').textContent = state.user.role === 'Admin' ? t('roleAdmin') : t('roleLeader');
   el('signinCard').classList.add('hidden');
   el('appCard').classList.remove('hidden');
   el('workArea').classList.remove('hidden');
 }
 
 function showError(message) {
-  var box = el('signinMsg');
-  box.textContent = message;
-  box.classList.remove('hidden');
+  el('signinMsg').textContent = message;
+  el('signinMsg').classList.remove('hidden');
 }
-
-function clearError() { el('signinMsg').classList.add('hidden'); }
 
 function errorText(code) {
   if (code === 'NOT_AUTHORIZED') return t('notAuthorized');
@@ -154,11 +213,8 @@ function errorText(code) {
   return t('generic') + ' (' + code + ')';
 }
 
-/** One POST, token in the body, response is always JSON with ok/code. */
 function api(action, payload) {
-  var body = JSON.stringify({
-    idToken: state.token, action: action, payload: payload || {}, appVersion: CONFIG.appVersion
-  });
+  var body = JSON.stringify({ idToken: state.token, action: action, payload: payload || {}, appVersion: CONFIG.appVersion });
   return fetch(CONFIG.apiUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -169,16 +225,18 @@ function api(action, payload) {
   });
 }
 
-/* ---------------------------------- shell --------------------------------- */
+/* ---------------------------------- auth ---------------------------------- */
 
 function afterSignIn(credential) {
   state.token = credential;
-  clearError();
+  el('signinMsg').classList.add('hidden');
   api('whoami', {}).then(function (res) {
     if (res && res.ok) {
       state.user = { email: res.data.email, role: res.data.role, openProject: res.data.openProject };
+      state.view = res.data.role === 'Admin' ? 'alldevices' : 'devices';
       renderUser();
-      loadDevices();
+      renderNav();
+      route();
     } else {
       state.token = null;
       showError(errorText(res && res.code));
@@ -189,9 +247,6 @@ function afterSignIn(credential) {
 function signOut() {
   state.token = null;
   state.user = null;
-  state.devices = [];
-  state.device = null;
-  state.view = 'list';
   el('appCard').classList.add('hidden');
   el('workArea').classList.add('hidden');
   el('signinCard').classList.remove('hidden');
@@ -211,13 +266,50 @@ function renderGoogleButton() {
   });
   google.accounts.id.renderButton(el('gsi'), {
     theme: state.theme === 'dark' ? 'filled_black' : 'outline',
-    size: 'large',
-    text: 'signin_with',
+    size: 'large', text: 'signin_with',
     locale: state.lang === 'ar' ? 'ar' : 'en'
   });
 }
 
-/* ------------------------------- device list ------------------------------ */
+/* ---------------------------------- nav ----------------------------------- */
+
+var VIEWS = {
+  devices: { label: 'navDevices', roles: ['TeamLeader', 'Admin'] },
+  alldevices: { label: 'navAllDevices', roles: ['Admin'] },
+  projects: { label: 'navProjects', roles: ['Admin'] },
+  transfers: { label: 'navTransfers', roles: ['Admin', 'TeamLeader'] },
+  movement: { label: 'navMovement', roles: ['Admin'] },
+  audit: { label: 'navAudit', roles: ['Admin'] },
+  upcoming: { label: 'navUpcoming', roles: ['Admin', 'TeamLeader'] }
+};
+
+function renderNav() {
+  var nav = el('nav');
+  clear(nav);
+  Object.keys(VIEWS).forEach(function (key) {
+    var v = VIEWS[key];
+    if (!state.user || v.roles.indexOf(state.user.role) === -1) return;
+    var b = btn(t(v.label), state.view === key ? 'active' : '', function () {
+      state.view = key;
+      renderNav();
+      route();
+    });
+    nav.appendChild(b);
+  });
+}
+
+function route() {
+  if (state.view === 'devices') return renderMyDevices();
+  if (state.view === 'alldevices') return renderAllDevices();
+  if (state.view === 'projects') return renderProjects();
+  if (state.view === 'transfers') return renderTransfers();
+  if (state.view === 'movement') return renderMovement();
+  if (state.view === 'audit') return renderAudit();
+  if (state.view === 'upcoming') return renderUpcoming();
+  return renderMyDevices();
+}
+
+/* ------------------------------- shared bits ------------------------------ */
 
 function stateLabel(device) {
   if (device.Status === 'Retired') return t('stRetired');
@@ -227,12 +319,9 @@ function stateLabel(device) {
 }
 
 function calLabel(device) {
-  var map = { none: 'stateNone', ok: 'stateOk', due30: 'stateDue30', due60: 'stateDue60', overdue: 'stateOverdue' };
+  var map = { none: 'stateNone', ok: 'stateOk', due30: 'due30', due60: 'due60', overdue: 'stateOverdue' };
   var text = t(map[device.calibrationState] || 'stateNone');
-  if (device.calibrationState === 'due30' || device.calibrationState === 'due60') {
-    return text + ' (' + device.calibrationDays + ' ' + t('days') + ')';
-  }
-  if (device.calibrationState === 'overdue') {
+  if (device.calibrationState === 'due30' || device.calibrationState === 'due60' || device.calibrationState === 'overdue') {
     return text + ' (' + Math.abs(device.calibrationDays) + ' ' + t('days') + ')';
   }
   return text;
@@ -245,70 +334,44 @@ function calClass(device) {
   return 'chip';
 }
 
-function loadDevices() {
-  el('listMsg').textContent = '';
+function deviceRow(d, onClick) {
+  var tr = make('tr', onClick ? 'rowlink' : '');
+  tr.appendChild(textCell(d.AssetTag || d.DeviceID));
+  tr.appendChild(textCell((d.Manufacturer ? d.Manufacturer + ' ' : '') + (d.Model || '')));
+  tr.appendChild(textCell(d.SerialNumber, true));
+  tr.appendChild(textCell(stateLabel(d)));
+  var td = make('td');
+  td.appendChild(make('span', calClass(d), calLabel(d)));
+  tr.appendChild(td);
+  if (onClick) tr.addEventListener('click', onClick);
+  return tr;
+}
+
+/* ------------------------------ leader views ------------------------------ */
+
+function renderMyDevices() {
+  var host = el('viewHost');
+  clear(host);
+  var c = card(t('myDevices'));
+  var sub = make('div', 'row');
+  sub.style.margin = '0 0 12px';
+  if (state.project) sub.appendChild(make('span', 'chip', t('openProject') + ': ' + state.project.ProjectName + ' (' + state.project.ProjectID + ')'));
+  if (state.storeAvailable) sub.appendChild(make('span', 'chip', t('storeAvailable') + ': ' + state.storeAvailable));
+  c.appendChild(sub);
+  var msg = make('div', 'msg hidden');
+  c.appendChild(msg);
+  host.appendChild(c);
   api('device.list', {}).then(function (res) {
-    if (!res || !res.ok) { el('listMsg').textContent = errorText(res && res.code); return; }
+    if (!res || !res.ok) { setMsg(msg, errorText(res && res.code)); return; }
     state.devices = res.data.devices || [];
     state.storeAvailable = res.data.storeAvailable || 0;
     state.project = res.data.project;
-    state.view = 'list';
-    renderList();
-  });
-}
-
-function renderList() {
-  el('detailCard').classList.add('hidden');
-  el('listCard').classList.remove('hidden');
-  el('listTitle').textContent = t('myDevices');
-  var sub = el('listSub');
-  clear(sub);
-  if (state.project) {
-    sub.appendChild(make('span', '', t('openProject') + ': ' + state.project.ProjectName + ' (' + state.project.ProjectID + ')'));
-  }
-  if (state.storeAvailable) {
-    sub.appendChild(make('span', 'chip', t('storeAvailable') + ': ' + state.storeAvailable));
-  }
-  var body = el('listBody');
-  clear(body);
-  if (!state.devices.length) {
-    body.appendChild(make('p', 'sub', t('noDevices')));
-    return;
-  }
-  var table = make('table', 'grid');
-  var thead = make('thead');
-  var hr = make('tr');
-  ['assetTag', 'model', 'serial', 'status', 'nextCal'].forEach(function (k) {
-    hr.appendChild(make('th', '', t(k)));
-  });
-  thead.appendChild(hr);
-  table.appendChild(thead);
-  var tbody = make('tbody');
-  state.devices.forEach(function (d) {
-    var tr = make('tr', 'rowlink');
-    tr.appendChild(make('td', '', d.AssetTag || d.DeviceID));
-    tr.appendChild(make('td', '', (d.Manufacturer ? d.Manufacturer + ' ' : '') + (d.Model || '')));
-    tr.appendChild(make('td', 'mono', d.SerialNumber));
-    tr.appendChild(make('td', '', stateLabel(d)));
-    var td = make('td');
-    td.appendChild(make('span', calClass(d), calLabel(d)));
-    tr.appendChild(td);
-    tr.addEventListener('click', function () { openDevice(d.DeviceID); });
-    tbody.appendChild(tr);
-  });
-  table.appendChild(tbody);
-  body.appendChild(table);
-}
-
-/* ------------------------------ device detail ----------------------------- */
-
-function openDevice(deviceId) {
-  api('device.get', { DeviceID: deviceId }).then(function (res) {
-    if (!res || !res.ok) { el('listMsg').textContent = errorText(res && res.code); return; }
-    state.device = res.data.device;
-    state.calibrations = res.data.calibrations || [];
-    state.view = 'detail';
-    renderDetail();
+    clear(sub);
+    if (state.project) sub.appendChild(make('span', 'chip', t('openProject') + ': ' + state.project.ProjectName + ' (' + state.project.ProjectID + ')'));
+    if (state.storeAvailable) sub.appendChild(make('span', 'chip', t('storeAvailable') + ': ' + state.storeAvailable));
+    if (!state.devices.length) { c.appendChild(make('p', 'sub', t('noDevices'))); return; }
+    c.appendChild(table([t('assetTag'), t('model'), t('serial'), t('status'), t('nextCal')],
+      state.devices.map(function (d) { return deviceRow(d, function () { openDevice(d.DeviceID); }); })));
   });
 }
 
@@ -322,14 +385,20 @@ function fieldRow(labelKey, value) {
   return row;
 }
 
+function openDevice(deviceId) {
+  api('device.get', { DeviceID: deviceId }).then(function (res) {
+    if (!res || !res.ok) return;
+    state.device = res.data.device;
+    state.calibrations = res.data.calibrations || [];
+    renderDetail();
+  });
+}
+
 function renderDetail() {
   var d = state.device;
-  el('listCard').classList.add('hidden');
-  el('detailCard').classList.remove('hidden');
-  el('detailTitle').textContent = t('details') + ' — ' + (d.AssetTag || d.DeviceID);
-  var body = el('detailBody');
-  clear(body);
-
+  var host = el('viewHost');
+  clear(host);
+  var c = card(t('details') + ' — ' + (d.AssetTag || d.DeviceID));
   var grid = make('div', 'fields');
   grid.appendChild(fieldRow('assetTag', d.AssetTag));
   grid.appendChild(fieldRow('serial', d.SerialNumber));
@@ -337,76 +406,55 @@ function renderDetail() {
   grid.appendChild(fieldRow('maker', d.Manufacturer));
   grid.appendChild(fieldRow('model', d.Model));
   grid.appendChild(fieldRow('status', stateLabel(d)));
+  grid.appendChild(fieldRow('project', d.CurrentProjectID));
   grid.appendChild(fieldRow('nextCal', d.NextCalibrationDate));
   grid.appendChild(fieldRow('lastCal', d.LastCalibrationDate));
   grid.appendChild(fieldRow('contract', d.ContractID));
   grid.appendChild(fieldRow('notes', d.Notes));
-  body.appendChild(grid);
-
+  c.appendChild(grid);
   var chips = make('div', 'row');
   chips.appendChild(make('span', calClass(d), calLabel(d)));
-  body.appendChild(chips);
+  c.appendChild(chips);
 
-  body.appendChild(make('h3', '', t('calibrations')));
+  c.appendChild(make('h3', '', t('calibrations')));
   if (!state.calibrations.length) {
-    body.appendChild(make('p', 'sub', t('stateNone')));
+    c.appendChild(make('p', 'sub', t('stateNone')));
   } else {
-    var table = make('table', 'grid');
-    var thead = make('thead');
-    var hr = make('tr');
-    ['certNumber', 'calDate', 'nextDate', 'vendor', 'maintenance', 'notes'].forEach(function (k) {
-      hr.appendChild(make('th', '', t(k)));
-    });
-    thead.appendChild(hr);
-    table.appendChild(thead);
-    var tbody = make('tbody');
-    state.calibrations.forEach(function (c) {
-      var tr = make('tr');
-      tr.appendChild(make('td', 'mono', c.CertificateNumber));
-      tr.appendChild(make('td', 'mono', c.CalibrationDate));
-      tr.appendChild(make('td', 'mono', c.NextCalibrationDate));
-      tr.appendChild(make('td', '', c.Vendor));
-      tr.appendChild(make('td', '', c.HadMaintenance === 'Y' ? (c.MaintenanceCost + ' ' + (c.MaintenanceCurrency || '')) : t('no')));
-      var notes = make('td');
-      notes.setAttribute('dir', 'auto');
-      notes.textContent = c.Voided === 'TRUE' ? t('voided') + ' — ' + (c.VoidReason || '') : (c.MaintenanceNotes || '');
-      tr.appendChild(notes);
-      tbody.appendChild(tr);
-    });
-    table.appendChild(tbody);
-    body.appendChild(table);
+    c.appendChild(table([t('certNumber'), t('calDate'), t('nextDate'), t('vendor'), t('maintenance'), t('notes')],
+      state.calibrations.map(function (cal) {
+        return [
+          textCell(cal.CertificateNumber, true),
+          textCell(cal.CalibrationDate, true),
+          textCell(cal.NextCalibrationDate, true),
+          textCell(cal.Vendor),
+          textCell(cal.HadMaintenance === 'Y' ? (cal.MaintenanceCost + ' ' + (cal.MaintenanceCurrency || '')) : t('no')),
+          textCell(cal.Voided === 'TRUE' ? t('voided') + ' — ' + (cal.VoidReason || '') : (cal.MaintenanceNotes || ''))
+        ];
+      })));
   }
-
   var actions = make('div', 'row');
-  var back = make('button', 'ghost', t('back'));
-  back.type = 'button';
-  back.addEventListener('click', function () { state.view = 'list'; renderList(); });
-  actions.appendChild(back);
-  var add = make('button', 'primary', t('newCalibration'));
-  add.type = 'button';
-  add.addEventListener('click', function () { openCalibrationForm(); });
-  actions.appendChild(add);
-  body.appendChild(actions);
-
-  el('calCard').classList.add('hidden');
+  actions.appendChild(btn(t('back'), 'ghost', function () { route(); }));
+  actions.appendChild(btn(t('newCalibration'), 'primary', function () { renderCalibrationForm(); }));
+  c.appendChild(actions);
+  host.appendChild(c);
+  if (state.showCalForm) renderCalibrationForm();
 }
 
 /* ----------------------------- calibration form --------------------------- */
 
-var calDraft = null;
+function latinOnly(v) { return /^[\x20-\x7E]*$/.test(v); }
+function dateOk(v) { return /^\d{4}-\d{2}-\d{2}$/.test(v); }
 
-function latinOnly(value) { return /^[\x20-\x7E]*$/.test(value); }
-
-function dateOk(value) { return /^\d{4}-\d{2}-\d{2}$/.test(value); }
-
-function openCalibrationForm() {
-  calDraft = {};
-  el('calCard').classList.remove('hidden');
-  el('calTitle').textContent = t('newCalibration');
-  var body = el('calBody');
-  clear(body);
-  el('calMsg').textContent = '';
-  el('calMsg').className = 'msg hidden';
+function renderCalibrationForm() {
+  state.showCalForm = true;
+  var host = el('viewHost');
+  var c = card(t('newCalibration'));
+  c.id = 'calCard';
+  host.appendChild(c);
+  var body = make('div');
+  c.appendChild(body);
+  var msg = make('div', 'msg hidden');
+  c.appendChild(msg);
 
   function input(key, type, latin) {
     var wrap = make('label', 'field vertical');
@@ -414,7 +462,6 @@ function openCalibrationForm() {
     var inp = make('input', '');
     inp.type = type || 'text';
     if (type === 'date') inp.placeholder = 'yyyy-mm-dd';
-    inp.dataset.key = key;
     inp.dataset.latin = latin ? '1' : '0';
     wrap.appendChild(inp);
     body.appendChild(wrap);
@@ -432,7 +479,6 @@ function openCalibrationForm() {
   var maintWrap = make('label', 'field vertical');
   maintWrap.appendChild(make('span', 'k', t('maintenance')));
   var maint = make('select', '');
-  maint.dataset.key = 'HadMaintenance';
   var optN = make('option', '', t('no')); optN.value = 'N';
   var optY = make('option', '', t('yes')); optY.value = 'Y';
   maint.appendChild(optN); maint.appendChild(optY);
@@ -447,7 +493,6 @@ function openCalibrationForm() {
   var file = make('input', '');
   file.type = 'file';
   file.accept = 'image/jpeg,image/png,application/pdf';
-  file.dataset.key = 'file';
   fileWrap.appendChild(file);
   body.appendChild(fileWrap);
 
@@ -455,46 +500,42 @@ function openCalibrationForm() {
   maint.addEventListener('change', function () { cost.disabled = maint.value !== 'Y'; });
 
   var actions = make('div', 'row');
-  var save = make('button', 'primary', t('save'));
-  save.type = 'button';
-  var cancel = make('button', 'ghost', t('cancel'));
-  cancel.type = 'button';
-  cancel.addEventListener('click', function () { el('calCard').classList.add('hidden'); });
+  var save = btn(t('save'), 'primary');
   actions.appendChild(save);
-  actions.appendChild(cancel);
-  body.appendChild(actions);
+  actions.appendChild(btn(t('cancel'), 'ghost', function () {
+    state.showCalForm = false;
+    clear(c);
+  }));
+  c.appendChild(actions);
 
   save.addEventListener('click', function () {
-    var msg = el('calMsg');
-    msg.className = 'msg error';
     var payload = { DeviceID: state.device.DeviceID, HadMaintenance: maint.value };
-
-    var latinFields = [[cert, 'certNumber'], [vendor, 'vendor']];
-    for (var i = 0; i < latinFields.length; i++) {
-      var value = latinFields[i][0].value.trim();
-      if (value && !latinOnly(value)) { msg.textContent = t('latinOnly') + ' (' + t(latinFields[i][1]) + ')'; return; }
-      payload[latinFields[i][1] === 'certNumber' ? 'CertificateNumber' : 'Vendor'] = value;
+    var certValue = cert.value.trim();
+    var vendorValue = vendor.value.trim();
+    if ((certValue && !latinOnly(certValue)) || (vendorValue && !latinOnly(vendorValue))) {
+      setMsg(msg, t('latinOnly')); return;
     }
-    if (!payload.CertificateNumber) { msg.textContent = t('required') + ' (' + t('certNumber') + ')'; return; }
+    if (!certValue) { setMsg(msg, t('required') + ' (' + t('certNumber') + ')'); return; }
+    payload.CertificateNumber = certValue;
+    if (vendorValue) payload.Vendor = vendorValue;
 
-    var dates = [[calDate, 'CalibrationDate'], [nextDate, 'NextCalibrationDate'], [sentDate, 'SentDate'], [receiptDate, 'ReceiptDate'], [deliveryDate, 'DeliveryDate']];
-    for (var j = 0; j < dates.length; j++) {
-      var dv = dates[j][0].value.trim();
-      if (!dv) continue;
-      if (!dateOk(dv)) { msg.textContent = t('badDate'); return; }
-      payload[dates[j][1]] = dv;
+    var dates = [[calDate, 'CalibrationDate'], [nextDate, 'NextCalibrationDate'], [sentDate, 'SentDate'],
+      [receiptDate, 'ReceiptDate'], [deliveryDate, 'DeliveryDate']];
+    for (var i = 0; i < dates.length; i++) {
+      var v = dates[i][0].value.trim();
+      if (!v) continue;
+      if (!dateOk(v)) { setMsg(msg, t('badDate')); return; }
+      payload[dates[i][1]] = v;
     }
-    if (!payload.CalibrationDate) { msg.textContent = t('required') + ' (' + t('calDate') + ')'; return; }
-    if (!payload.NextCalibrationDate) { msg.textContent = t('required') + ' (' + t('nextDate') + ')'; return; }
-    if (payload.NextCalibrationDate <= payload.CalibrationDate) { msg.textContent = t('nextAfterCal'); return; }
-
+    if (!payload.CalibrationDate) { setMsg(msg, t('required') + ' (' + t('calDate') + ')'); return; }
+    if (!payload.NextCalibrationDate) { setMsg(msg, t('required') + ' (' + t('nextDate') + ')'); return; }
+    if (payload.NextCalibrationDate <= payload.CalibrationDate) { setMsg(msg, t('nextAfterCal')); return; }
     if (maint.value === 'Y') {
       var costValue = Number(cost.value);
-      if (!(costValue > 0)) { msg.textContent = t('required') + ' (' + t('cost') + ')'; return; }
+      if (!(costValue > 0)) { setMsg(msg, t('required') + ' (' + t('cost') + ')'); return; }
       payload.MaintenanceCost = costValue;
     }
-    var notesValue = maintNotes.value.trim();
-    if (notesValue) payload.MaintenanceNotes = notesValue;
+    if (maintNotes.value.trim()) payload.MaintenanceNotes = maintNotes.value.trim();
 
     var finish = function () {
       payload.IdempotencyKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random();
@@ -504,20 +545,18 @@ function openCalibrationForm() {
         save.disabled = false;
         save.textContent = t('save');
         if (res && res.ok) {
-          msg.className = 'msg ok';
-          msg.textContent = t('saved');
+          setMsg(msg, t('saved'), true);
+          state.showCalForm = false;
           openDevice(state.device.DeviceID);
-          setTimeout(function () { el('calMsg').textContent = t('saved'); el('calMsg').className = 'msg ok'; }, 50);
         } else {
-          msg.className = 'msg error';
-          msg.textContent = errorText(res && res.code);
+          setMsg(msg, errorText(res && res.code));
         }
       });
     };
 
     var chosen = file.files && file.files[0];
     if (!chosen) { finish(); return; }
-    if (chosen.size > 5 * 1024 * 1024) { msg.textContent = t('fileTooBig'); return; }
+    if (chosen.size > 5 * 1024 * 1024) { setMsg(msg, t('fileTooBig')); return; }
     var reader = new FileReader();
     reader.onload = function () {
       var result = String(reader.result || '');
@@ -527,8 +566,312 @@ function openCalibrationForm() {
       payload.CertificateFileName = chosen.name;
       finish();
     };
-    reader.onerror = function () { msg.textContent = t('generic'); };
+    reader.onerror = function () { setMsg(msg, t('generic')); };
     reader.readAsDataURL(chosen);
+  });
+}
+
+/* ------------------------------ admin views ------------------------------- */
+
+function statusOptions(selected) {
+  var sel = make('select', '');
+  [['', ''], ['Active', 'stActive'], ['InTransit', 'stInTransit'], ['InCalibration', 'stInCalibration'], ['Retired', 'stRetired']]
+    .forEach(function (pair) {
+      var o = make('option', '', pair[1] ? t(pair[1]) : '—');
+      o.value = pair[0];
+      if (pair[0] === selected) o.selected = true;
+      sel.appendChild(o);
+    });
+  return sel;
+}
+
+function renderAllDevices() {
+  var host = el('viewHost');
+  clear(host);
+  var c = card(t('allDevices'));
+  var msg = make('div', 'msg hidden');
+  var filters = make('div', 'inline-form');
+  var projectSel = make('select', '');
+  var statusSel = statusOptions('');
+  var projLabel = make('label', '', t('project'));
+  projLabel.appendChild(projectSel);
+  var statLabel = make('label', '', t('status'));
+  statLabel.appendChild(statusSel);
+  filters.appendChild(projLabel);
+  filters.appendChild(statLabel);
+  c.appendChild(filters);
+  c.appendChild(msg);
+  var body = make('div');
+  c.appendChild(body);
+  host.appendChild(c);
+
+  function load() {
+    var payload = {};
+    if (projectSel.value) payload.projectId = projectSel.value;
+    if (statusSel.value) payload.status = statusSel.value;
+    api('device.list', payload).then(function (res) {
+      clear(body);
+      if (!res || !res.ok) { setMsg(msg, errorText(res && res.code)); return; }
+      setMsg(msg, '');
+      var rows = (res.data.devices || []).map(function (d) {
+        var actions = make('td');
+        actions.appendChild(btn(d.Status === 'Retired' ? t('reopen') : t('close'), 'ghost sm', function () {
+          api(d.Status === 'Retired' ? 'device.unretire' : 'device.retire', { DeviceID: d.DeviceID }).then(function (r) {
+            if (r && r.ok) { setMsg(msg, t('done'), true); load(); } else { setMsg(msg, errorText(r && r.code)); }
+          });
+        }));
+        var tr = deviceRow(d, null);
+        tr.appendChild(textCell(d.CurrentProjectID, true));
+        tr.appendChild(actions);
+        return tr;
+      });
+      if (!rows.length) { body.appendChild(make('p', 'sub', t('noDevices'))); return; }
+      body.appendChild(table([t('assetTag'), t('model'), t('serial'), t('status'), t('nextCal'), t('project'), t('actions')], rows));
+    });
+  }
+
+  projectSel.addEventListener('change', load);
+  statusSel.addEventListener('change', load);
+  api('project.list', {}).then(function (res) {
+    var all = make('option', '', '—');
+    all.value = '';
+    projectSel.appendChild(all);
+    if (res && res.ok) {
+      (res.data.projects || []).forEach(function (p) {
+        var o = make('option', '', p.ProjectName + ' (' + p.ProjectID + ')');
+        o.value = p.ProjectID;
+        projectSel.appendChild(o);
+      });
+    }
+    load();
+  });
+}
+
+function renderProjects() {
+  var host = el('viewHost');
+  clear(host);
+  var c = card(t('navProjects'));
+  var msg = make('div', 'msg hidden');
+  c.appendChild(msg);
+  var body = make('div');
+  c.appendChild(body);
+
+  var form = make('div', 'inline-form');
+  var nameLabel = make('label', '', t('projectName'));
+  var nameInput = make('input', ''); nameInput.type = 'text';
+  nameLabel.appendChild(nameInput);
+  var leadLabel = make('label', '', t('lead'));
+  var leadSelect = make('select', '');
+  leadLabel.appendChild(leadSelect);
+  form.appendChild(nameLabel);
+  form.appendChild(leadLabel);
+  form.appendChild(btn(t('create'), 'primary', function () {
+    var payload = { ProjectName: nameInput.value.trim() };
+    if (leadSelect.value) payload.LeadEmail = leadSelect.value;
+    api('project.create', payload).then(function (r) {
+      if (r && r.ok) { setMsg(msg, t('done'), true); nameInput.value = ''; load(); }
+      else { setMsg(msg, errorText(r && r.code) + ' ' + ((r && r.message) || '')); }
+    });
+  }));
+  c.appendChild(form);
+  host.appendChild(c);
+
+  var leaders = [];
+  api('user.list', {}).then(function (res) {
+    if (res && res.ok) {
+      leaders = (res.data.users || []).filter(function (u) { return u.Role === 'TeamLeader' && String(u.Active).toUpperCase() === 'TRUE'; });
+      leaders.forEach(function (u) {
+        var o = make('option', '', u.Email);
+        o.value = u.Email;
+        leadSelect.appendChild(o);
+      });
+    }
+    load();
+  });
+
+  function load() {
+    api('project.list', {}).then(function (res) {
+      clear(body);
+      if (!res || !res.ok) { setMsg(msg, errorText(res && res.code)); return; }
+      var rows = (res.data.projects || []).map(function (p) {
+        var actions = make('td');
+        if (!(String(p.IsStore).toUpperCase() === 'TRUE')) {
+          actions.appendChild(btn(p.Status === 'Open' ? t('close') : t('reopen'), 'ghost sm', function () {
+            api(p.Status === 'Open' ? 'project.close' : 'project.reopen', { ProjectID: p.ProjectID }).then(function (r) {
+              if (r && r.ok) { setMsg(msg, t('done'), true); load(); }
+              else { setMsg(msg, errorText(r && r.code) + ' ' + ((r && r.message) || '')); }
+            });
+          }));
+          var sel = make('select', '');
+          var none = make('option', '', t('noLead')); none.value = '';
+          sel.appendChild(none);
+          leaders.forEach(function (u) {
+            var o = make('option', '', u.Email);
+            o.value = u.Email;
+            if (u.Email === p.LeadEmail) o.selected = true;
+            sel.appendChild(o);
+          });
+          sel.addEventListener('change', function () {
+            api('project.assignLead', { ProjectID: p.ProjectID, LeadEmail: sel.value }).then(function (r) {
+              if (r && r.ok) { setMsg(msg, t('done'), true); load(); }
+              else { setMsg(msg, errorText(r && r.code) + ' ' + ((r && r.message) || '')); }
+            });
+          });
+          actions.appendChild(sel);
+        }
+        var tr = make('tr');
+        tr.appendChild(textCell(p.ProjectID, true));
+        tr.appendChild(textCell(p.ProjectName));
+        tr.appendChild(textCell(String(p.IsStore).toUpperCase() === 'TRUE' ? 'STORE' : t(p.Status === 'Open' ? 'projectOpen' : 'projectClosed')));
+        tr.appendChild(textCell(p.LeadEmail));
+        tr.appendChild(textCell(p.OpenedAt, true));
+        tr.appendChild(textCell(p.ClosedAt, true));
+        tr.appendChild(actions);
+        return tr;
+      });
+      body.appendChild(table([t('project'), t('projectName'), t('status'), t('lead'), t('openedAt'), t('closedAt'), t('actions')], rows));
+    });
+  }
+}
+
+function transferStateLabel(s) {
+  var map = {
+    PendingAdmin: 'pending', Approved: 'approved', Completed: 'completed',
+    RejectedByAdmin: 'rejectedAdmin', RejectedByReceiver: 'rejectedReceiver',
+    Cancelled: 'cancelled', Expired: 'expired'
+  };
+  return t(map[s] || 'pending');
+}
+
+function renderTransfers() {
+  var host = el('viewHost');
+  clear(host);
+  var c = card(t('navTransfers'));
+  var msg = make('div', 'msg hidden');
+  c.appendChild(msg);
+  var body = make('div');
+  c.appendChild(body);
+  host.appendChild(c);
+
+  function load() {
+    api('transfer.list', {}).then(function (res) {
+      clear(body);
+      if (!res || !res.ok) { setMsg(msg, errorText(res && res.code)); return; }
+      var list = res.data.requests || [];
+      if (!list.length) { body.appendChild(make('p', 'sub', t('noTransfers'))); return; }
+      var rows = list.map(function (r) {
+        var actions = make('td');
+        if (state.user.role === 'Admin' && r.State === 'PendingAdmin') {
+          actions.appendChild(btn(t('approve'), 'primary sm', function () {
+            api('transfer.decide', { RequestID: r.RequestID, Decision: 'approve', DecisionNote: '' }).then(function (x) {
+              if (x && x.ok) { setMsg(msg, t('done'), true); load(); } else { setMsg(msg, errorText(x && x.code)); }
+            });
+          }));
+          actions.appendChild(btn(t('reject'), 'danger sm', function () {
+            api('transfer.decide', { RequestID: r.RequestID, Decision: 'reject', DecisionNote: '' }).then(function (x) {
+              if (x && x.ok) { setMsg(msg, t('done'), true); load(); } else { setMsg(msg, errorText(x && x.code)); }
+            });
+          }));
+        }
+        if (r.State === 'Approved') {
+          actions.appendChild(btn(t('confirmReceipt'), 'primary sm', function () {
+            api('transfer.confirm', { RequestID: r.RequestID, Decision: 'confirm', ReceiverNote: '' }).then(function (x) {
+              if (x && x.ok) { setMsg(msg, t('done'), true); load(); } else { setMsg(msg, errorText(x && x.code)); }
+            });
+          }));
+        }
+        var tr = make('tr');
+        tr.appendChild(textCell(r.RequestID, true));
+        tr.appendChild(textCell(r.DeviceID, true));
+        tr.appendChild(textCell(r.FromProjectID, true));
+        tr.appendChild(textCell(r.ToProjectID, true));
+        tr.appendChild(textCell(transferStateLabel(r.State)));
+        tr.appendChild(textCell(r.RequestedBy));
+        tr.appendChild(textCell(r.RequestedAt, true));
+        tr.appendChild(actions);
+        return tr;
+      });
+      body.appendChild(table([t('requestId'), t('device'), t('from'), t('to'), t('state'), t('requestedBy'), t('requestedAt'), t('actions')], rows));
+    });
+  }
+  load();
+}
+
+function renderMovement() {
+  var host = el('viewHost');
+  clear(host);
+  var c = card(t('navMovement'));
+  var msg = make('div', 'msg hidden');
+  c.appendChild(msg);
+  var body = make('div');
+  c.appendChild(body);
+  host.appendChild(c);
+  api('movement.list', {}).then(function (res) {
+    if (!res || !res.ok) { setMsg(msg, errorText(res && res.code)); return; }
+    var list = res.data.movements || [];
+    if (!list.length) { body.appendChild(make('p', 'sub', t('noLogs'))); return; }
+    var map = { InitialAssignment: 'initialAssignment', Transfer: 'transfer', Correction: 'correction', AutoReturn: 'autoReturn' };
+    body.appendChild(table([t('movementType'), t('device'), t('from'), t('to'), t('movedAt'), t('by'), t('notes')],
+      list.map(function (m) {
+        return [
+          textCell(t(map[m.MovementType] || m.MovementType)),
+          textCell(m.DeviceID, true),
+          textCell(m.FromProjectID, true),
+          textCell(m.ToProjectID, true),
+          textCell(m.MovedAt, true),
+          textCell(m.ConfirmedBy),
+          textCell(m.Notes)
+        ];
+      })));
+  });
+}
+
+function renderAudit() {
+  var host = el('viewHost');
+  clear(host);
+  var c = card(t('navAudit'));
+  var msg = make('div', 'msg hidden');
+  c.appendChild(msg);
+  var body = make('div');
+  c.appendChild(body);
+  host.appendChild(c);
+  api('audit.list', {}).then(function (res) {
+    if (!res || !res.ok) { setMsg(msg, errorText(res && res.code)); return; }
+    var list = res.data.logs || [];
+    if (!list.length) { body.appendChild(make('p', 'sub', t('noLogs'))); return; }
+    list.sort(function (a, b) { return a.At < b.At ? 1 : -1; });
+    body.appendChild(table([t('logId'), t('at'), t('email'), t('actorType'), t('action'), t('entityType'), t('entityId'), t('detailsLabel')],
+      list.slice(0, 200).map(function (l) {
+        return [
+          textCell(l.LogID, true), textCell(l.At, true), textCell(l.Email), textCell(l.ActorType),
+          textCell(l.Action), textCell(l.EntityType), textCell(l.EntityID, true), textCell(l.Details)
+        ];
+      })));
+  });
+}
+
+function renderUpcoming() {
+  var host = el('viewHost');
+  clear(host);
+  var c = card(t('upcomingTitle'));
+  var msg = make('div', 'msg hidden');
+  c.appendChild(msg);
+  var body = make('div');
+  c.appendChild(body);
+  host.appendChild(c);
+  api('reports.upcoming', {}).then(function (res) {
+    if (!res || !res.ok) { setMsg(msg, errorText(res && res.code)); return; }
+    var list = res.data.devices || [];
+    if (!list.length) { body.appendChild(make('p', 'sub', t('stateOk'))); return; }
+    body.appendChild(table([t('assetTag'), t('model'), t('serial'), t('nextCal'), t('status')],
+      list.map(function (d) {
+        var tr = deviceRow(d, null);
+        tr.removeChild(tr.lastChild);
+        var td = make('td');
+        td.appendChild(make('span', calClass(d), calLabel(d)));
+        tr.appendChild(td);
+        return tr;
+      })));
   });
 }
 
