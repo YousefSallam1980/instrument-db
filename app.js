@@ -6,7 +6,7 @@
 
 var CONFIG = {
   clientId: '118328281080-agh9snkhm9qcembt8ggatqph10g90r27.apps.googleusercontent.com',
-  apiUrl: 'https://script.google.com/macros/s/AKfycbzrDYK1SDZWmDf8NHBKDPaUoJ4TKAZX1Uy905U-xiE6460CsqSULsT2KBQBPnjWwgGN/exec',
+  apiUrl: 'https://script.google.com/macros/s/AKfycbx7VITTPDM4fvJQY23c88btYeDeKlti7ViCENCd2lVoT_nuSlBvB5o4Up2PqAyBZ3Es/exec',
   appVersion: '1.0.0-m2'
 };
 
@@ -63,6 +63,9 @@ var I18N = {
     openCalExists: 'فيه معايرة مفتوحة للجهاز ده بالفعل.',
     nextAutoHint: 'افتراضي: ٣ شهور ناقص يوم، وتقدر تغيّره.',
     receiptHint: 'افتراضي: نفس تاريخ المعايرة.',
+    deliveryToVendor: 'تاريخ التسليم للتوكيل', receiptFromVendor: 'تاريخ الاستلام من التوكيل',
+    recordReceipt: 'تسجيل الاستلام', receiptOptional: 'سيبه فاضي لحد ما تستلم الجهاز.',
+    futureDate: 'التاريخ مينفعش يكون في المستقبل.',
     completeBtn: 'إتمام المعايرة', handoverBtn: 'تسليم للوكالة',
     stage1Done: 'تم التسليم. كمّل بيانات الاستلام.',
     newTransfer: 'طلب تحويل', destination: 'المشروع الوجهة', reasonLabel: 'سبب التحويل',
@@ -128,6 +131,9 @@ var I18N = {
     openCalExists: 'This device already has a calibration in progress.',
     nextAutoHint: 'Default: 3 months minus one day, editable.',
     receiptHint: 'Default: same as the calibration date.',
+    deliveryToVendor: 'Delivery date to vendor', receiptFromVendor: 'Receipt date from vendor',
+    recordReceipt: 'Record receipt', receiptOptional: 'Leave empty until the device comes back.',
+    futureDate: 'The date cannot be in the future.',
     completeBtn: 'Complete calibration', handoverBtn: 'Hand over to vendor',
     stage1Done: 'Handed over. Now fill in the return details.',
     newTransfer: 'Request transfer', destination: 'Destination project', reasonLabel: 'Reason',
@@ -511,7 +517,9 @@ function renderDetail() {
     actions.appendChild(btn(t('newTransfer'), 'ghost', function () { renderTransferForm(); }));
   }
   var openCal = openCalibrationOf(state.calibrations);
-  if (openCal) {
+  if (openCal && !String(openCal.ReceiptDate || '').trim()) {
+    actions.appendChild(btn(t('recordReceipt'), 'primary', function () { renderHandoverForm(openCal); }));
+  } else if (openCal) {
     actions.appendChild(btn(t('completeBtn'), 'primary', function () { renderCompleteForm(openCal); }));
   } else {
     actions.appendChild(btn(t('handoverBtn'), 'primary', function () { renderHandoverForm(); }));
@@ -569,8 +577,8 @@ function calField(body, key, type, latin, hint) {
   return inp;
 }
 
-/* Stage 1: hand the device over to the vendor. */
-function renderHandoverForm() {
+/* Stage 1: hand the device to the vendor, and record the receipt when it comes back. */
+function renderHandoverForm(openCal) {
   var host = el('viewHost');
   var c = card(t('handoverTitle'));
   c.id = 'calCard';
@@ -580,33 +588,85 @@ function renderHandoverForm() {
   var msg = make('div', 'msg hidden');
   c.appendChild(msg);
 
+  var isReceipt = !!openCal;
+
   var receipt = calField(body, 'receiptNumber', 'text', true, null);
-  var delivery = calField(body, 'deliveryDate', 'date', false, null);
-  delivery.value = todayIso();
+  if (isReceipt) {
+    receipt.value = openCal.ReceiptNumber || '';
+    receipt.disabled = true;
+  }
+
+  var delivery = calField(body, 'deliveryToVendor', 'date', false, null);
+  if (isReceipt) {
+    delivery.value = openCal.SentDate || '';
+    delivery.disabled = true;
+  } else {
+    delivery.value = todayIso();
+  }
+
+  var receiptDate = calField(body, 'receiptFromVendor', 'date', false, t('receiptOptional'));
+  if (isReceipt && openCal.ReceiptDate) receiptDate.value = openCal.ReceiptDate;
 
   var actions = make('div', 'row');
   var save = btn(t('save'), 'primary');
   actions.appendChild(save);
-  actions.appendChild(btn(t('cancel'), 'ghost', function () { clear(c); }));
+  actions.appendChild(btn(t('cancel'), 'ghost', function () { clear(c); route(); }));
   c.appendChild(actions);
 
+  function checkDate(inp, key) {
+    var v = inp.value.trim();
+    if (!v) return { ok: false, empty: true };
+    if (!dateOk(v)) { setMsg(msg, t('badDate')); return { ok: false }; }
+    if (v > todayIso()) { setMsg(msg, t('futureDate')); return { ok: false }; }
+    return { ok: true, value: v };
+  }
+
   save.addEventListener('click', function () {
+    if (isReceipt) {
+      var rd = checkDate(receiptDate, 'receiptFromVendor');
+      if (!rd.ok) { if (rd.empty) setMsg(msg, t('required') + ' (' + t('receiptFromVendor') + ')'); return; }
+      save.disabled = true; save.textContent = t('saving');
+      api('calibration.receipt', {
+        DeviceID: state.device.DeviceID, ReceiptDate: rd.value, IdempotencyKey: newIdem()
+      }).then(function (res) {
+        save.disabled = false; save.textContent = t('save');
+        if (res && res.ok) {
+          clear(c);
+          openDevice(state.device.DeviceID);
+          setTimeout(function () { renderCompleteForm({ ReceiptDate: rd.value, ReceiptNumber: receipt.value }); }, 700);
+        } else {
+          setMsg(msg, errorText(res && res.code));
+        }
+      });
+      return;
+    }
+
     var rv = receipt.value.trim();
     if (rv && !latinOnly(rv)) { setMsg(msg, t('latinOnly')); return; }
     if (!rv) { setMsg(msg, t('required') + ' (' + t('receiptNumber') + ')'); return; }
-    var dv = delivery.value.trim();
-    if (!dv) { setMsg(msg, t('required') + ' (' + t('deliveryDate') + ')'); return; }
-    if (!dateOk(dv)) { setMsg(msg, t('badDate')); return; }
+    var dv = checkDate(delivery, 'deliveryToVendor');
+    if (!dv.ok) { if (dv.empty) setMsg(msg, t('required') + ' (' + t('deliveryToVendor') + ')'); return; }
+    var optionalReceipt = null;
+    if (receiptDate.value.trim()) {
+      var orc = checkDate(receiptDate, 'receiptFromVendor');
+      if (!orc.ok) return;
+      optionalReceipt = orc.value;
+    }
+    var payload = {
+      DeviceID: state.device.DeviceID, ReceiptNumber: rv, DeliveryDate: dv.value, IdempotencyKey: newIdem()
+    };
+    if (optionalReceipt) payload.ReceiptDate = optionalReceipt;
     save.disabled = true; save.textContent = t('saving');
-    api('calibration.handover', {
-      DeviceID: state.device.DeviceID, ReceiptNumber: rv, DeliveryDate: dv, IdempotencyKey: newIdem()
-    }).then(function (res) {
+    api('calibration.handover', payload).then(function (res) {
       save.disabled = false; save.textContent = t('save');
       if (res && res.ok) {
         clear(c);
-        openDevice(state.device.DeviceID).then(function () {
-          renderCompleteForm(openCalibrationOf(state.calibrations) || { ReceiptNumber: rv });
-        });
+        openDevice(state.device.DeviceID);
+        if (optionalReceipt) {
+          setTimeout(function () { renderCompleteForm({ ReceiptDate: optionalReceipt, ReceiptNumber: rv }); }, 700);
+        } else {
+          setTimeout(function () { state.view = 'devices'; route(); }, 400);
+        }
       } else {
         setMsg(msg, errorText(res && res.code));
       }
@@ -638,7 +698,8 @@ function renderCompleteForm(openCal) {
   }
 
   var calDate = calField(body, 'calDate', 'date', false, null);
-  calDate.value = todayIso();
+  var prefill = (openCal && dateOk(String(openCal.ReceiptDate || ''))) ? String(openCal.ReceiptDate) : todayIso();
+  calDate.value = prefill;
   var receiptDate = calField(body, 'receiptDate', 'date', false, t('receiptHint'));
   var nextDate = calField(body, 'nextDate', 'date', false, t('nextAutoHint'));
   var cert = calField(body, 'certNumber', 'text', true, null);
