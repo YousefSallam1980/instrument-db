@@ -426,8 +426,11 @@ function renderMyDevices() {
   sub.style.margin = '0 0 12px';
   if (state.project) sub.appendChild(make('span', 'chip', t('openProject') + ': ' + state.project.ProjectName + ' (' + state.project.ProjectID + ')'));
   if (state.storeAvailable) sub.appendChild(make('span', 'chip', t('storeAvailable') + ': ' + state.storeAvailable));
-  sub.appendChild(btn(t('addDevice'), 'primary sm', function () { renderAddDeviceForm(); }));
   c.appendChild(sub);
+  var toolsRow = make('div', 'row');
+  toolsRow.style.margin = '0 0 12px';
+  toolsRow.appendChild(btn(t('addDevice'), 'primary sm', function () { renderAddDeviceForm(); }));
+  c.appendChild(toolsRow);
   var msg = make('div', 'msg hidden');
   c.appendChild(msg);
   host.appendChild(c);
@@ -768,8 +771,16 @@ function renderAddDeviceForm() {
 
   var pWrap = make('label', 'field vertical');
   pWrap.appendChild(make('span', 'k', t('chooseProject')));
-  var projectSel = make('select', '');
-  pWrap.appendChild(projectSel);
+  var projectSel = null;
+  var lockedProject = (state.user && state.user.role !== 'Admin' && state.project) ? state.project : null;
+  if (lockedProject) {
+    var lockedVal = make('span', 'v', lockedProject.ProjectID + ' — ' + lockedProject.ProjectName);
+    lockedVal.setAttribute('dir', 'auto');
+    pWrap.appendChild(lockedVal);
+  } else {
+    projectSel = make('select', '');
+    pWrap.appendChild(projectSel);
+  }
   body.appendChild(pWrap);
 
   var notesWrap = make('label', 'field vertical');
@@ -799,6 +810,7 @@ function renderAddDeviceForm() {
     });
   });
 
+  if (!projectSel) return;
   api('project.list', {}).then(function (res) {
     var list = (res && res.ok && res.data.projects) || [];
     list.forEach(function (pr) {
@@ -820,8 +832,12 @@ function renderAddDeviceForm() {
       payload[latin[i][1]] = v;
     }
     if (!payload.SerialNumber) { setMsg(msg, t('required') + ' (' + t('serial') + ')'); return; }
-    if (!projectSel.value) { setMsg(msg, t('required') + ' (' + t('chooseProject') + ')'); return; }
-    payload.CurrentProjectID = projectSel.value;
+    if (lockedProject) {
+      payload.CurrentProjectID = lockedProject.ProjectID;
+    } else {
+      if (!projectSel.value) { setMsg(msg, t('required') + ' (' + t('chooseProject') + ')'); return; }
+      payload.CurrentProjectID = projectSel.value;
+    }
     if (contractSel.value) payload.ContractID = contractSel.value;
     if (purchase.value.trim()) {
       if (!dateOk(purchase.value.trim())) { setMsg(msg, t('badDate')); return; }
