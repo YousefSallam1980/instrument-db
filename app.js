@@ -28,8 +28,8 @@ var I18N = {
     back: 'رجوع', details: 'تفاصيل الجهاز', calibrations: 'سجل المعايرات',
     newCalibration: 'تسجيل معايرة',
     certNumber: 'رقم الشهادة', calDate: 'تاريخ المعايرة', nextDate: 'المعايرة القادمة',
-    vendor: 'الوكالة', sentDate: 'تاريخ الخروج للوكالة', receiptDate: 'تاريخ استلام الإيصال',
-    deliveryDate: 'تاريخ الاستلام من الوكالة', maintenance: 'فيه صيانة؟', yes: 'نعم', no: 'لا',
+    vendor: 'التوكيل', sentDate: 'تاريخ التسليم للتوكيل', receiptDate: 'تاريخ استلام الإيصال',
+    deliveryDate: 'تاريخ الاستلام من التوكيل', maintenance: 'فيه صيانة؟', yes: 'نعم', no: 'لا',
     cost: 'تكلفة الصيانة', maintNotes: 'ملاحظات الصيانة',
     certificate: 'صورة الشهادة (JPG أو PNG أو PDF حتى 5 ميجا)',
     save: 'حفظ', saving: 'جاري الحفظ...', cancel: 'إلغاء', close: 'قفل', reopen: 'إعادة فتح',
@@ -48,7 +48,7 @@ var I18N = {
     entityType: 'النوع', entityId: 'المعرّف', detailsLabel: 'تفاصيل', noLogs: 'مفيش سجلات.',
     upcomingTitle: 'المعايرة القادمة', overdue: 'فاتت', due30: 'بعد ٣٠ يوم', due60: 'بعد ٦٠ يوم',
     stateNone: 'غير مسجلة', stateOk: 'سارية', stateOverdue: 'فاتت',
-    stActive: 'شغال', stInTransit: 'في التحويل', stInCalibration: 'عند الوكالة', stRetired: 'خارج الخدمة',
+    stActive: 'شغال', stInTransit: 'في التحويل', stInCalibration: 'عند التوكيل', stRetired: 'خارج الخدمة',
     voided: 'ملغاة', days: 'يوم',
     latinOnly: 'هذا الحقل بالإنجليزي فقط (حروف لاتينية).', required: 'مطلوب.',
     badDate: 'التاريخ لازم يكون yyyy-mm-dd.', nextAfterCal: 'تاريخ المعايرة القادمة لازم يكون بعد تاريخ المعايرة.',
@@ -57,16 +57,16 @@ var I18N = {
     userInactive: 'حسابك موقوف.', network: 'مشكلة في الاتصال. جرّب تاني.',
     generic: 'حصل خطأ.', forbidden: 'العملية دي مش مسموحة لحسابك.',
     fileTooBig: 'الملف أكبر من ٥ ميجا.', footer: 'الإصدار',
-    handoverTitle: 'تسليم الجهاز للوكالة', completeTitle: 'استلام الجهاز من الوكالة',
-    receiptNumber: 'رقم إيصال التسليم', vendorAuto: 'الوكالة (من العقد)',
-    noContract: 'الجهاز مش مربوط بعقد، فالوكالة هتتسجل فاضية.',
+    handoverTitle: 'تسليم الجهاز للتوكيل', completeTitle: 'استلام الجهاز من التوكيل',
+    receiptNumber: 'رقم إيصال التسليم', vendorAuto: 'التوكيل (من العقد)',
+    noContract: 'الجهاز مش مربوط بعقد، فالتوكيل هيتسجل فاضي.',
     openCalExists: 'فيه معايرة مفتوحة للجهاز ده بالفعل.',
     nextAutoHint: 'افتراضي: ٣ شهور ناقص يوم، وتقدر تغيّره.',
     receiptHint: 'افتراضي: نفس تاريخ المعايرة.',
     deliveryToVendor: 'تاريخ التسليم للتوكيل', receiptFromVendor: 'تاريخ الاستلام من التوكيل',
     recordReceipt: 'تسجيل الاستلام', receiptOptional: 'سيبه فاضي لحد ما تستلم الجهاز.',
     futureDate: 'التاريخ مينفعش يكون في المستقبل.',
-    completeBtn: 'إتمام المعايرة', handoverBtn: 'تسليم للوكالة',
+    completeBtn: 'إتمام المعايرة', handoverBtn: 'تسليم للتوكيل',
     stage1Done: 'تم التسليم. كمّل بيانات الاستلام.',
     newTransfer: 'طلب تحويل', destination: 'المشروع الوجهة', reasonLabel: 'سبب التحويل',
     submit: 'إرسال', requestSent: 'تم إرسال الطلب.', noTargets: 'مفيش مشاريع مفتوحة.',
@@ -433,10 +433,12 @@ function renderMyDevices() {
   if (state.project) sub.appendChild(make('span', 'chip', t('openProject') + ': ' + state.project.ProjectName + ' (' + state.project.ProjectID + ')'));
   if (state.storeAvailable) sub.appendChild(make('span', 'chip', t('storeAvailable') + ': ' + state.storeAvailable));
   c.appendChild(sub);
-  var toolsRow = make('div', 'row');
-  toolsRow.style.margin = '0 0 12px';
-  toolsRow.appendChild(btn(t('addDevice'), 'primary sm', function () { renderAddDeviceForm(); }));
-  c.appendChild(toolsRow);
+  if (state.user && state.user.role === 'Admin') {
+    var toolsRow = make('div', 'row');
+    toolsRow.style.margin = '0 0 12px';
+    toolsRow.appendChild(btn(t('addDevice'), 'primary sm', function () { renderAddDeviceForm(); }));
+    c.appendChild(toolsRow);
+  }
   var msg = make('div', 'msg hidden');
   c.appendChild(msg);
   host.appendChild(c);
@@ -569,7 +571,6 @@ function calField(body, key, type, latin, hint) {
   wrap.appendChild(make('span', 'k', t(key)));
   var inp = make('input', '');
   inp.type = type || 'text';
-  if (type === 'date') inp.placeholder = 'yyyy-mm-dd';
   inp.dataset.latin = latin ? '1' : '0';
   wrap.appendChild(inp);
   if (hint) wrap.appendChild(make('span', 'sub', hint));
