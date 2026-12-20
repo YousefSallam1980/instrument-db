@@ -6,8 +6,8 @@
 
 var CONFIG = {
   clientId: '118328281080-agh9snkhm9qcembt8ggatqph10g90r27.apps.googleusercontent.com',
-  apiUrl: 'https://script.google.com/macros/s/AKfycbz4LLe-nP7W_IJll5tVg276GSGYQIT934-ku_SJ-s4cLPgAhz7xnscomGKGLgRPQZf6/exec',
-  appVersion: '1.0.0-m2'
+  apiUrl: 'https://script.google.com/macros/s/AKfycbzvvlxdi2yPJL50-ejOETXw6E__T6znZOasWPEwJkwlM_n2YYbY8SRb_4JoPNc83PeZ/exec',
+  appVersion: '1.0.0-m26'
 };
 
 var I18N = {
@@ -327,8 +327,21 @@ function writeBootCache(d) {
   try { sessionStorage.setItem(BOOT_KEY, JSON.stringify({ at: Date.now(), data: d })); } catch (e) {}
 }
 
+function jwtEmail(token) {
+  try {
+    var part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    var json = JSON.parse(atob(part + '==='.slice((part.length + 3) % 4)));
+    return String(json.email || '').toLowerCase();
+  } catch (e) { return ''; }
+}
+
 function afterSignIn(credential) {
   if (state.user && state.token === credential) return;
+  if (state.user && jwtEmail(credential) && jwtEmail(credential) === String(state.user.email).toLowerCase()) {
+    state.token = credential;
+    saveToken(credential);
+    return;
+  }
   state.token = credential;
   saveToken(credential);
   el('signinMsg').classList.add('hidden');
@@ -485,6 +498,7 @@ function renderMyDevices() {
     if (!state.devices.length) { c.appendChild(make('p', 'sub', t('noDevices'))); return; }
     c.appendChild(table([t('assetTag'), t('model'), t('serial'), t('status'), t('nextCal')],
       state.devices.map(function (d) { return deviceRow(d, function () { openDevice(d.DeviceID); }); })));
+    try { performance.mark('idb:data'); } catch (e) {}
   });
 }
 
@@ -1106,6 +1120,7 @@ function renderAllDevices() {
       });
       if (!rows.length) { body.appendChild(make('p', 'sub', t('noDevices'))); return; }
       body.appendChild(table([t('assetTag'), t('model'), t('serial'), t('status'), t('nextCal'), t('project'), t('actions')], rows));
+      try { performance.mark('idb:data'); } catch (e) {}
     });
   }
 
