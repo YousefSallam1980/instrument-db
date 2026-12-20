@@ -6,7 +6,7 @@
 
 var CONFIG = {
   clientId: '118328281080-agh9snkhm9qcembt8ggatqph10g90r27.apps.googleusercontent.com',
-  apiUrl: 'https://script.google.com/macros/s/AKfycbxhF8Pp07_n6fB2iAzNxjGSP3VtzRDylFtrK-DwfUR9OizLeky0SAdnvwKRpZT7cTLi/exec',
+  apiUrl: 'https://script.google.com/macros/s/AKfycbxEO5U4KZIpAboF8LXwntQYdcJ0tgEdArJvJwP74B-8WstnubKbrQAYMJiDVX793sTT/exec',
   appVersion: '1.0.0-m2'
 };
 
@@ -68,7 +68,11 @@ var I18N = {
     newTransfer: 'طلب تحويل', destination: 'المشروع الوجهة', reasonLabel: 'سبب التحويل',
     submit: 'إرسال', requestSent: 'تم إرسال الطلب.', noTargets: 'مفيش مشاريع مفتوحة.',
     rejectReceipt: 'رفض الاستلام', receiverNote: 'ملاحظة الاستلام', requestReason: 'سبب الطلب',
-    pickDevice: 'اختار جهاز من مشروعك الأول.'
+    pickDevice: 'اختار جهاز من مشروعك الأول.',
+    addDevice: 'إضافة جهاز', deviceAdded: 'تمت إضافة الجهاز.',
+    purchaseDate: 'تاريخ الشراء', warrantyEnd: 'نهاية الضمان',
+    chooseProject: 'المشروع', chooseContract: 'العقد', deviceTypeLabel: 'النوع',
+    noContracts: 'مفيش عقود مسجلة.', detailsBtn: 'تفاصيل'
   },
   en: {
     dir: 'ltr', lang: 'en',
@@ -127,6 +131,10 @@ var I18N = {
     submit: 'Send', requestSent: 'Request sent.', noTargets: 'No open projects.',
     rejectReceipt: 'Reject receipt', receiverNote: 'Receipt note', requestReason: 'Reason',
     pickDevice: 'Pick a device in one of your projects first.',
+    addDevice: 'Add device', deviceAdded: 'Device added.',
+    purchaseDate: 'Purchase date', warrantyEnd: 'Warranty end',
+    chooseProject: 'Project', chooseContract: 'Contract', deviceTypeLabel: 'Type',
+    noContracts: 'No contracts yet.', detailsBtn: 'Details',
     fileTooBig: 'The file is larger than 5 MB.', footer: 'Version'
   }
 };
@@ -412,6 +420,7 @@ function renderMyDevices() {
   sub.style.margin = '0 0 12px';
   if (state.project) sub.appendChild(make('span', 'chip', t('openProject') + ': ' + state.project.ProjectName + ' (' + state.project.ProjectID + ')'));
   if (state.storeAvailable) sub.appendChild(make('span', 'chip', t('storeAvailable') + ': ' + state.storeAvailable));
+  sub.appendChild(btn(t('addDevice'), 'primary sm', function () { renderAddDeviceForm(); }));
   c.appendChild(sub);
   var msg = make('div', 'msg hidden');
   c.appendChild(msg);
@@ -717,6 +726,122 @@ function renderCompleteForm(openCal) {
   });
 }
 
+/* ------------------------------ add device -------------------------------- */
+
+function renderAddDeviceForm() {
+  var host = el('viewHost');
+  var c = card(t('addDevice'));
+  c.id = 'addDeviceCard';
+  host.appendChild(c);
+  var body = make('div');
+  c.appendChild(body);
+  var msg = make('div', 'msg hidden');
+  c.appendChild(msg);
+
+  var asset = calField(body, 'assetTag', 'text', true, null);
+  var typeWrap = make('label', 'field vertical');
+  typeWrap.appendChild(make('span', 'k', t('deviceTypeLabel')));
+  var typeSel = make('select', '');
+  ['TotalStation', 'Level', 'GNSS', 'Scanner', 'Other'].forEach(function (v) {
+    var o = make('option', '', v); o.value = v; typeSel.appendChild(o);
+  });
+  typeWrap.appendChild(typeSel);
+  body.appendChild(typeWrap);
+
+  var maker = calField(body, 'maker', 'text', true, null);
+  var model = calField(body, 'model', 'text', true, null);
+  var serial = calField(body, 'serial', 'text', true, null);
+  var purchase = calField(body, 'purchaseDate', 'date', false, null);
+  var warranty = calField(body, 'warrantyEnd', 'date', false, null);
+
+  var cWrap = make('label', 'field vertical');
+  cWrap.appendChild(make('span', 'k', t('chooseContract')));
+  var contractSel = make('select', '');
+  cWrap.appendChild(contractSel);
+  body.appendChild(cWrap);
+
+  var pWrap = make('label', 'field vertical');
+  pWrap.appendChild(make('span', 'k', t('chooseProject')));
+  var projectSel = make('select', '');
+  pWrap.appendChild(projectSel);
+  body.appendChild(pWrap);
+
+  var notesWrap = make('label', 'field vertical');
+  notesWrap.appendChild(make('span', 'k', t('notes')));
+  var notes = make('textarea', '');
+  notes.setAttribute('dir', 'auto');
+  notes.rows = 2;
+  notesWrap.appendChild(notes);
+  body.appendChild(notesWrap);
+
+  var actions = make('div', 'row');
+  var save = btn(t('save'), 'primary');
+  actions.appendChild(save);
+  actions.appendChild(btn(t('cancel'), 'ghost', function () { clear(c); route(); }));
+  c.appendChild(actions);
+
+  api('contract.list', {}).then(function (res) {
+    var list = (res && res.ok && res.data.contracts) || [];
+    if (!list.length) {
+      var o = make('option', '', t('noContracts')); o.value = ''; contractSel.appendChild(o);
+      return;
+    }
+    list.forEach(function (ct) {
+      var o = make('option', '', ct.ContractID + ' — ' + (ct.Vendor || ct.ContractNumber));
+      o.value = ct.ContractID;
+      contractSel.appendChild(o);
+    });
+  });
+
+  api('project.list', {}).then(function (res) {
+    var list = (res && res.ok && res.data.projects) || [];
+    list.forEach(function (pr) {
+      if (pr.Status !== 'Open') return;
+      if (state.user.role !== 'Admin' && pr.IsStore) return;
+      var o = make('option', '', pr.ProjectID + ' — ' + pr.ProjectName);
+      o.value = pr.ProjectID;
+      projectSel.appendChild(o);
+    });
+  });
+
+  save.addEventListener('click', function () {
+    var payload = { DeviceType: typeSel.value };
+    var latin = [[asset, 'AssetTag'], [maker, 'Manufacturer'], [model, 'Model'], [serial, 'SerialNumber']];
+    for (var i = 0; i < latin.length; i++) {
+      var v = latin[i][0].value.trim();
+      if (!v) continue;
+      if (!latinOnly(v)) { setMsg(msg, t('latinOnly')); return; }
+      payload[latin[i][1]] = v;
+    }
+    if (!payload.SerialNumber) { setMsg(msg, t('required') + ' (' + t('serial') + ')'); return; }
+    if (!projectSel.value) { setMsg(msg, t('required') + ' (' + t('chooseProject') + ')'); return; }
+    payload.CurrentProjectID = projectSel.value;
+    if (contractSel.value) payload.ContractID = contractSel.value;
+    if (purchase.value.trim()) {
+      if (!dateOk(purchase.value.trim())) { setMsg(msg, t('badDate')); return; }
+      payload.PurchaseDate = purchase.value.trim();
+    }
+    if (warranty.value.trim()) {
+      if (!dateOk(warranty.value.trim())) { setMsg(msg, t('badDate')); return; }
+      payload.WarrantyEndDate = warranty.value.trim();
+    }
+    if (notes.value.trim()) payload.Notes = notes.value.trim();
+
+    save.disabled = true; save.textContent = t('saving');
+    api('device.add', payload).then(function (res) {
+      save.disabled = false; save.textContent = t('save');
+      if (res && res.ok) {
+        clear(c);
+        var newId = res.data.device.DeviceID;
+        route();
+        openDevice(newId);
+      } else {
+        setMsg(msg, errorText(res && res.code));
+      }
+    });
+  });
+}
+
 /* ----------------------------- transfer request --------------------------- */
 
 function renderTransferForm() {
@@ -815,6 +940,7 @@ function renderAllDevices() {
   filters.appendChild(projLabel);
   filters.appendChild(statLabel);
   c.appendChild(filters);
+  c.appendChild(btn(t('addDevice'), 'primary sm', function () { renderAddDeviceForm(); }));
   c.appendChild(msg);
   var body = make('div');
   c.appendChild(body);
@@ -837,6 +963,7 @@ function renderAllDevices() {
         }));
         var tr = deviceRow(d, null);
         tr.appendChild(textCell(d.CurrentProjectID, true));
+        actions.appendChild(btn(t('detailsBtn'), 'ghost sm', function () { openDevice(d.DeviceID); }));
         tr.appendChild(actions);
         return tr;
       });
