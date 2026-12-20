@@ -632,8 +632,9 @@ function renderHandoverForm(openCal) {
         save.disabled = false; save.textContent = t('save');
         if (res && res.ok) {
           clear(c);
-          openDevice(state.device.DeviceID);
-          setTimeout(function () { renderCompleteForm({ ReceiptDate: rd.value, ReceiptNumber: receipt.value }); }, 700);
+          openDevice(state.device.DeviceID).then(function () {
+            renderCompleteForm({ ReceiptDate: rd.value, ReceiptNumber: receipt.value });
+          });
         } else {
           setMsg(msg, errorText(res && res.code));
         }
@@ -661,11 +662,13 @@ function renderHandoverForm(openCal) {
       save.disabled = false; save.textContent = t('save');
       if (res && res.ok) {
         clear(c);
-        openDevice(state.device.DeviceID);
         if (optionalReceipt) {
-          setTimeout(function () { renderCompleteForm({ ReceiptDate: optionalReceipt, ReceiptNumber: rv }); }, 700);
+          openDevice(state.device.DeviceID).then(function () {
+            renderCompleteForm({ ReceiptDate: optionalReceipt, ReceiptNumber: rv });
+          });
         } else {
-          setTimeout(function () { state.view = 'devices'; route(); }, 400);
+          state.view = 'devices';
+          route();
         }
       } else {
         setMsg(msg, errorText(res && res.code));
