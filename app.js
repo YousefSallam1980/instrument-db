@@ -6,7 +6,7 @@
 
 var CONFIG = {
   clientId: '118328281080-agh9snkhm9qcembt8ggatqph10g90r27.apps.googleusercontent.com',
-  apiUrl: 'https://script.google.com/macros/s/AKfycbxEO5U4KZIpAboF8LXwntQYdcJ0tgEdArJvJwP74B-8WstnubKbrQAYMJiDVX793sTT/exec',
+  apiUrl: 'https://script.google.com/macros/s/AKfycbzrDYK1SDZWmDf8NHBKDPaUoJ4TKAZX1Uy905U-xiE6460CsqSULsT2KBQBPnjWwgGN/exec',
   appVersion: '1.0.0-m2'
 };
 
