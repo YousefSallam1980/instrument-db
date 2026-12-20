@@ -224,6 +224,20 @@
     .fields { grid-template-columns: 1fr; }
     .inline-form label { min-width: 140px; }
   }
+
+  /* Alignment rule: in RTL every label, field value and table cell aligns to the right (start edge),
+     while dir="auto" stays on each value so Latin text keeps its own LTR reading order. */
+  [dir="rtl"] .field .k, [dir="rtl"] .field .v,
+  [dir="rtl"] table.grid th, [dir="rtl"] table.grid td,
+  [dir="rtl"] thead th, [dir="rtl"] tbody td,
+  [dir="rtl"] .inline-form label,
+  [dir="rtl"] input, [dir="rtl"] select, [dir="rtl"] textarea { text-align: right; }
+  /* LTR mirrors the same rule, so the two directions stay symmetrical. */
+  [dir="ltr"] .field .k, [dir="ltr"] .field .v,
+  [dir="ltr"] table.grid th, [dir="ltr"] table.grid td,
+  [dir="ltr"] thead th, [dir="ltr"] tbody td,
+  [dir="ltr"] .inline-form label,
+  [dir="ltr"] input, [dir="ltr"] select, [dir="ltr"] textarea { text-align: left; }
 </style>
 </head>
 <body>
@@ -260,6 +274,6 @@
 </main>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="app-m31.js?v=m31"></script>
+<script src="app-m32.js?v=m32"></script>
 </body>
 </html>
