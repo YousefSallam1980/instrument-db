@@ -840,7 +840,7 @@ function renderAddDeviceForm() {
         clear(c);
         var newId = res.data.device.DeviceID;
         route();
-        openDevice(newId);
+        setTimeout(function () { openDevice(newId); }, 600);
       } else {
         setMsg(msg, errorText(res && res.code));
       }
