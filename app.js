@@ -72,7 +72,10 @@ var I18N = {
     addDevice: 'إضافة جهاز', deviceAdded: 'تمت إضافة الجهاز.',
     purchaseDate: 'تاريخ الشراء', warrantyEnd: 'نهاية الضمان',
     chooseProject: 'المشروع', chooseContract: 'العقد', deviceTypeLabel: 'النوع',
-    noContracts: 'مفيش عقود مسجلة.', detailsBtn: 'تفاصيل'
+    noContracts: 'مفيش عقود مسجلة.', detailsBtn: 'تفاصيل',
+    seedTestBtn: 'إضافة بيانات تجريبية', resetDummyBtn: 'مسح البيانات التجريبية',
+    confirmReset: 'هيمسح البيانات التجريبية بس (اللي مكتوب عليها TEST FIXTURE). متأكد؟',
+    testSeeded: 'تمت إضافة البيانات التجريبية.', testReset: 'تم مسح البيانات التجريبية.'
   },
   en: {
     dir: 'ltr', lang: 'en',
@@ -135,6 +138,9 @@ var I18N = {
     purchaseDate: 'Purchase date', warrantyEnd: 'Warranty end',
     chooseProject: 'Project', chooseContract: 'Contract', deviceTypeLabel: 'Type',
     noContracts: 'No contracts yet.', detailsBtn: 'Details',
+    seedTestBtn: 'Add test data', resetDummyBtn: 'Remove test data',
+    confirmReset: 'This removes only the test fixtures marked TEST FIXTURE. Continue?',
+    testSeeded: 'Test data added.', testReset: 'Test data removed.',
     fileTooBig: 'The file is larger than 5 MB.', footer: 'Version'
   }
 };
@@ -940,7 +946,22 @@ function renderAllDevices() {
   filters.appendChild(projLabel);
   filters.appendChild(statLabel);
   c.appendChild(filters);
-  c.appendChild(btn(t('addDevice'), 'primary sm', function () { renderAddDeviceForm(); }));
+  var toolsRow = make('div', 'row');
+  toolsRow.appendChild(btn(t('addDevice'), 'primary sm', function () { renderAddDeviceForm(); }));
+  if (state.user && state.user.role === 'Admin') {
+    toolsRow.appendChild(btn(t('seedTestBtn'), 'ghost sm', function () {
+      api('data.seedTest', {}).then(function (r) {
+        if (r && r.ok) { setMsg(msg, t('testSeeded'), true); load(); } else { setMsg(msg, errorText(r && r.code)); }
+      });
+    }));
+    toolsRow.appendChild(btn(t('resetDummyBtn'), 'danger sm', function () {
+      if (!window.confirm(t('confirmReset'))) return;
+      api('data.resetDummy', {}).then(function (r) {
+        if (r && r.ok) { setMsg(msg, t('testReset'), true); load(); } else { setMsg(msg, errorText(r && r.code)); }
+      });
+    }));
+  }
+  c.appendChild(toolsRow);
   c.appendChild(msg);
   var body = make('div');
   c.appendChild(body);
