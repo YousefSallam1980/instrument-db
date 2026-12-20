@@ -6,8 +6,8 @@
 
 var CONFIG = {
   clientId: '118328281080-agh9snkhm9qcembt8ggatqph10g90r27.apps.googleusercontent.com',
-  apiUrl: 'https://script.google.com/macros/s/AKfycbz4LLe-nP7W_IJll5tVg276GSGYQIT934-ku_SJ-s4cLPgAhz7xnscomGKGLgRPQZf6/exec',
-  appVersion: '1.0.0-m2'
+  apiUrl: 'https://script.google.com/macros/s/AKfycbxdOdKIq07Pn5GRwQ5BpQk-isq7S4Hcd2rs_PUHeETRPvyZZNkIrCoFeGqrbq527nCM/exec',
+  appVersion: '1.0.0-m27'
 };
 
 var I18N = {
@@ -154,7 +154,8 @@ var I18N = {
 var state = {
   token: null, user: null, lang: 'ar', theme: 'light',
   view: 'devices', devices: [], device: null, calibrations: [],
-  project: null, storeAvailable: 0, users: [], projects: [], transfers: []
+  project: null, storeAvailable: 0, users: [], projects: [], transfers: [],
+  bootProjects: null, bootFor: null
 };
 
 function t(key) {
@@ -307,6 +308,7 @@ function applyBoot(d) {
   state.bootDevices = d.devices || [];
   state.bootStore = d.storeAvailable || 0;
   state.bootProject = d.project || null;
+  state.bootProjects = d.projects || null;
   state.view = d.role === 'Admin' ? 'alldevices' : 'devices';
   renderUser();
   renderNav();
@@ -337,11 +339,19 @@ function jwtEmail(token) {
 
 function afterSignIn(credential) {
   if (state.user && state.token === credential) return;
-  if (state.user && jwtEmail(credential) && jwtEmail(credential) === String(state.user.email).toLowerCase()) {
+  var who = jwtEmail(credential);
+  if (state.user && who && who === String(state.user.email).toLowerCase()) {
     state.token = credential;
     saveToken(credential);
     return;
   }
+  // Google Identity Services can deliver the same credential twice; one boot per account.
+  if (who && state.bootFor === who) {
+    state.token = credential;
+    saveToken(credential);
+    return;
+  }
+  if (who) state.bootFor = who;
   state.token = credential;
   saveToken(credential);
   el('signinMsg').classList.add('hidden');
@@ -364,6 +374,8 @@ function signOut() {
   clearToken();
   try { sessionStorage.removeItem(BOOT_KEY); } catch (e) {}
   state.bootDevices = null;
+  state.bootProjects = null;
+  state.bootFor = null;
   state.user = null;
   el('appCard').classList.add('hidden');
   el('workArea').classList.add('hidden');
@@ -1126,19 +1138,29 @@ function renderAllDevices() {
 
   projectSel.addEventListener('change', load);
   statusSel.addEventListener('change', load);
-  api('project.list', {}).then(function (res) {
+
+  function fillProjects(list) {
+    clear(projectSel);
     var all = make('option', '', '—');
     all.value = '';
     projectSel.appendChild(all);
-    if (res && res.ok) {
-      (res.data.projects || []).forEach(function (p) {
-        var o = make('option', '', p.ProjectName + ' (' + p.ProjectID + ')');
-        o.value = p.ProjectID;
-        projectSel.appendChild(o);
-      });
-    }
-    load();
-  });
+    (list || []).forEach(function (p) {
+      var o = make('option', '', p.ProjectName + ' (' + p.ProjectID + ')');
+      o.value = p.ProjectID;
+      projectSel.appendChild(o);
+    });
+  }
+
+  // Paint from the boot payload first; the project filter must never gate the table.
+  var bootedProjects = state.bootProjects;
+  state.bootProjects = null;
+  if (bootedProjects) fillProjects(bootedProjects);
+  load();
+  if (!bootedProjects) {
+    api('project.list', {}).then(function (res) {
+      if (res && res.ok) fillProjects(res.data.projects);
+    });
+  }
 }
 
 function renderProjects() {
