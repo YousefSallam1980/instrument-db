@@ -64,7 +64,11 @@ var I18N = {
     nextAutoHint: 'افتراضي: ٣ شهور ناقص يوم، وتقدر تغيّره.',
     receiptHint: 'افتراضي: نفس تاريخ المعايرة.',
     completeBtn: 'إتمام المعايرة', handoverBtn: 'تسليم للوكالة',
-    stage1Done: 'تم التسليم. كمّل بيانات الاستلام.'
+    stage1Done: 'تم التسليم. كمّل بيانات الاستلام.',
+    newTransfer: 'طلب تحويل', destination: 'المشروع الوجهة', reasonLabel: 'سبب التحويل',
+    submit: 'إرسال', requestSent: 'تم إرسال الطلب.', noTargets: 'مفيش مشاريع مفتوحة.',
+    rejectReceipt: 'رفض الاستلام', receiverNote: 'ملاحظة الاستلام', requestReason: 'سبب الطلب',
+    pickDevice: 'اختار جهاز من مشروعك الأول.'
   },
   en: {
     dir: 'ltr', lang: 'en',
@@ -119,6 +123,10 @@ var I18N = {
     receiptHint: 'Default: same as the calibration date.',
     completeBtn: 'Complete calibration', handoverBtn: 'Hand over to vendor',
     stage1Done: 'Handed over. Now fill in the return details.',
+    newTransfer: 'Request transfer', destination: 'Destination project', reasonLabel: 'Reason',
+    submit: 'Send', requestSent: 'Request sent.', noTargets: 'No open projects.',
+    rejectReceipt: 'Reject receipt', receiverNote: 'Receipt note', requestReason: 'Reason',
+    pickDevice: 'Pick a device in one of your projects first.',
     fileTooBig: 'The file is larger than 5 MB.', footer: 'Version'
   }
 };
@@ -481,6 +489,9 @@ function renderDetail() {
   }
   var actions = make('div', 'row');
   actions.appendChild(btn(t('back'), 'ghost', function () { route(); }));
+  if (d.Status === 'Active') {
+    actions.appendChild(btn(t('newTransfer'), 'ghost', function () { renderTransferForm(); }));
+  }
   var openCal = openCalibrationOf(state.calibrations);
   if (openCal) {
     actions.appendChild(btn(t('completeBtn'), 'primary', function () { renderCompleteForm(openCal); }));
@@ -706,6 +717,75 @@ function renderCompleteForm(openCal) {
   });
 }
 
+/* ----------------------------- transfer request --------------------------- */
+
+function renderTransferForm() {
+  var host = el('viewHost');
+  var c = card(t('newTransfer'));
+  c.id = 'transferCard';
+  host.appendChild(c);
+  var body = make('div');
+  c.appendChild(body);
+  var msg = make('div', 'msg hidden');
+  c.appendChild(msg);
+  body.appendChild(make('p', 'sub', t('device') + ': ' + (state.device.AssetTag || state.device.DeviceID) +
+    ' — ' + (state.device.CurrentProjectID || '')));
+
+  var destWrap = make('label', 'field vertical');
+  destWrap.appendChild(make('span', 'k', t('destination')));
+  var dest = make('select', '');
+  destWrap.appendChild(dest);
+  body.appendChild(destWrap);
+
+  var reasonWrap = make('label', 'field vertical');
+  reasonWrap.appendChild(make('span', 'k', t('reasonLabel')));
+  var reason = make('textarea', '');
+  reason.setAttribute('dir', 'auto');
+  reason.rows = 3;
+  reasonWrap.appendChild(reason);
+  body.appendChild(reasonWrap);
+
+  var actions = make('div', 'row');
+  var send = btn(t('submit'), 'primary');
+  actions.appendChild(send);
+  actions.appendChild(btn(t('cancel'), 'ghost', function () { clear(c); }));
+  c.appendChild(actions);
+
+  api('transfer.targets', {}).then(function (res) {
+    var list = (res && res.ok && res.data.targets) || [];
+    if (!list.length) { setMsg(msg, t('noTargets')); send.disabled = true; return; }
+    list.forEach(function (tg) {
+      var o = make('option', '', tg.ProjectID + ' — ' + tg.ProjectName);
+      o.value = tg.ProjectID;
+      dest.appendChild(o);
+    });
+  });
+
+  send.addEventListener('click', function () {
+    if (!dest.value) { setMsg(msg, t('required') + ' (' + t('destination') + ')'); return; }
+    if (!reason.value.trim()) { setMsg(msg, t('required') + ' (' + t('reasonLabel') + ')'); return; }
+    send.disabled = true; send.textContent = t('saving');
+    api('transfer.request', {
+      DeviceID: state.device.DeviceID,
+      ToProjectID: dest.value,
+      Reason: reason.value.trim(),
+      IdempotencyKey: newIdem()
+    }).then(function (res) {
+      send.disabled = false; send.textContent = t('submit');
+      if (res && res.ok) {
+        clear(c);
+        openDevice(state.device.DeviceID);
+        var hostMsg = el('viewHost');
+        var note = make('div', 'msg');
+        note.textContent = t('requestSent');
+        hostMsg.insertBefore(note, hostMsg.firstChild);
+      } else {
+        setMsg(msg, errorText(res && res.code));
+      }
+    });
+  });
+}
+
 /* ------------------------------ admin views ------------------------------- */
 
 function statusOptions(selected) {
@@ -888,6 +968,16 @@ function renderTransfers() {
   c.appendChild(body);
   host.appendChild(c);
 
+  function decide(r, decision, note, kind) {
+    var action = kind === 'receiver' ? 'transfer.confirm' : 'transfer.decide';
+    var payload = kind === 'receiver'
+      ? { RequestID: r.RequestID, Decision: decision, ReceiverNote: note }
+      : { RequestID: r.RequestID, Decision: decision, DecisionNote: note };
+    api(action, payload).then(function (x) {
+      if (x && x.ok) { setMsg(msg, t('done'), true); load(); } else { setMsg(msg, errorText(x && x.code)); }
+    });
+  }
+
   function load() {
     api('transfer.list', {}).then(function (res) {
       clear(body);
@@ -895,25 +985,20 @@ function renderTransfers() {
       var list = res.data.requests || [];
       if (!list.length) { body.appendChild(make('p', 'sub', t('noTransfers'))); return; }
       var rows = list.map(function (r) {
+        var noteWrap = make('td');
+        var note = make('input', '');
+        note.setAttribute('dir', 'auto');
+        note.placeholder = t('decisionNote');
+        noteWrap.appendChild(note);
+
         var actions = make('td');
         if (state.user.role === 'Admin' && r.State === 'PendingAdmin') {
-          actions.appendChild(btn(t('approve'), 'primary sm', function () {
-            api('transfer.decide', { RequestID: r.RequestID, Decision: 'approve', DecisionNote: '' }).then(function (x) {
-              if (x && x.ok) { setMsg(msg, t('done'), true); load(); } else { setMsg(msg, errorText(x && x.code)); }
-            });
-          }));
-          actions.appendChild(btn(t('reject'), 'danger sm', function () {
-            api('transfer.decide', { RequestID: r.RequestID, Decision: 'reject', DecisionNote: '' }).then(function (x) {
-              if (x && x.ok) { setMsg(msg, t('done'), true); load(); } else { setMsg(msg, errorText(x && x.code)); }
-            });
-          }));
+          actions.appendChild(btn(t('approve'), 'primary sm', function () { decide(r, 'approve', note.value.trim(), 'admin'); }));
+          actions.appendChild(btn(t('reject'), 'danger sm', function () { decide(r, 'reject', note.value.trim(), 'admin'); }));
         }
         if (r.State === 'Approved') {
-          actions.appendChild(btn(t('confirmReceipt'), 'primary sm', function () {
-            api('transfer.confirm', { RequestID: r.RequestID, Decision: 'confirm', ReceiverNote: '' }).then(function (x) {
-              if (x && x.ok) { setMsg(msg, t('done'), true); load(); } else { setMsg(msg, errorText(x && x.code)); }
-            });
-          }));
+          actions.appendChild(btn(t('confirmReceipt'), 'primary sm', function () { decide(r, 'confirm', note.value.trim(), 'receiver'); }));
+          actions.appendChild(btn(t('rejectReceipt'), 'danger sm', function () { decide(r, 'reject', note.value.trim(), 'receiver'); }));
         }
         var tr = make('tr');
         tr.appendChild(textCell(r.RequestID, true));
@@ -922,95 +1007,97 @@ function renderTransfers() {
         tr.appendChild(textCell(r.ToProjectID, true));
         tr.appendChild(textCell(transferStateLabel(r.State)));
         tr.appendChild(textCell(r.RequestedBy));
-        tr.appendChild(textCell(r.RequestedAt, true));
+        tr.appendChild(textCell(r.Reason || ''));
+        tr.appendChild(noteWrap);
         tr.appendChild(actions);
         return tr;
       });
-      body.appendChild(table([t('requestId'), t('device'), t('from'), t('to'), t('state'), t('requestedBy'), t('requestedAt'), t('actions')], rows));
+      body.appendChild(table([t('requestId'), t('device'), t('from'), t('to'), t('state'), t('requestedBy'),
+        t('requestReason'), t('decisionNote'), t('actions')], rows));
     });
   }
   load();
 }
 
 function renderMovement() {
-  var host = el('viewHost');
-  clear(host);
-  var c = card(t('navMovement'));
-  var msg = make('div', 'msg hidden');
-  c.appendChild(msg);
-  var body = make('div');
-  c.appendChild(body);
-  host.appendChild(c);
-  api('movement.list', {}).then(function (res) {
-    if (!res || !res.ok) { setMsg(msg, errorText(res && res.code)); return; }
-    var list = res.data.movements || [];
-    if (!list.length) { body.appendChild(make('p', 'sub', t('noLogs'))); return; }
-    var map = { InitialAssignment: 'initialAssignment', Transfer: 'transfer', Correction: 'correction', AutoReturn: 'autoReturn' };
-    body.appendChild(table([t('movementType'), t('device'), t('from'), t('to'), t('movedAt'), t('by'), t('notes')],
-      list.map(function (m) {
-        return [
-          textCell(t(map[m.MovementType] || m.MovementType)),
-          textCell(m.DeviceID, true),
-          textCell(m.FromProjectID, true),
-          textCell(m.ToProjectID, true),
-          textCell(m.MovedAt, true),
-          textCell(m.ConfirmedBy),
-          textCell(m.Notes)
-        ];
-      })));
-  });
+ var host = el('viewHost');
+ clear(host);
+ var c = card(t('navMovement'));
+ var msg = make('div', 'msg hidden');
+ c.appendChild(msg);
+ var body = make('div');
+ c.appendChild(body);
+ host.appendChild(c);
+ api('movement.list', {}).then(function (res) {
+ if (!res || !res.ok) { setMsg(msg, errorText(res && res.code)); return; }
+ var list = res.data.movements || [];
+ if (!list.length) { body.appendChild(make('p', 'sub', t('noLogs'))); return; }
+ var map = { InitialAssignment: 'initialAssignment', Transfer: 'transfer', Correction: 'correction', AutoReturn: 'autoReturn' };
+ body.appendChild(table([t('movementType'), t('device'), t('from'), t('to'), t('movedAt'), t('by'), t('notes')],
+ list.map(function (m) {
+ return [
+ textCell(t(map[m.MovementType] || m.MovementType)),
+ textCell(m.DeviceID, true),
+ textCell(m.FromProjectID, true),
+ textCell(m.ToProjectID, true),
+ textCell(m.MovedAt, true),
+ textCell(m.ConfirmedBy),
+ textCell(m.Notes)
+ ];
+ })));
+ });
 }
 
 function renderAudit() {
-  var host = el('viewHost');
-  clear(host);
-  var c = card(t('navAudit'));
-  var msg = make('div', 'msg hidden');
-  c.appendChild(msg);
-  var body = make('div');
-  c.appendChild(body);
-  host.appendChild(c);
-  api('audit.list', {}).then(function (res) {
-    if (!res || !res.ok) { setMsg(msg, errorText(res && res.code)); return; }
-    var list = res.data.logs || [];
-    if (!list.length) { body.appendChild(make('p', 'sub', t('noLogs'))); return; }
-    list.sort(function (a, b) { return a.At < b.At ? 1 : -1; });
-    body.appendChild(table([t('logId'), t('at'), t('email'), t('actorType'), t('action'), t('entityType'), t('entityId'), t('detailsLabel')],
-      list.slice(0, 200).map(function (l) {
-        return [
-          textCell(l.LogID, true), textCell(l.At, true), textCell(l.Email), textCell(l.ActorType),
-          textCell(l.Action), textCell(l.EntityType), textCell(l.EntityID, true), textCell(l.Details)
-        ];
-      })));
-  });
+ var host = el('viewHost');
+ clear(host);
+ var c = card(t('navAudit'));
+ var msg = make('div', 'msg hidden');
+ c.appendChild(msg);
+ var body = make('div');
+ c.appendChild(body);
+ host.appendChild(c);
+ api('audit.list', {}).then(function (res) {
+ if (!res || !res.ok) { setMsg(msg, errorText(res && res.code)); return; }
+ var list = res.data.logs || [];
+ if (!list.length) { body.appendChild(make('p', 'sub', t('noLogs'))); return; }
+ list.sort(function (a, b) { return a.At < b.At ? 1 : -1; });
+ body.appendChild(table([t('logId'), t('at'), t('email'), t('actorType'), t('action'), t('entityType'), t('entityId'), t('detailsLabel')],
+ list.slice(0, 200).map(function (l) {
+ return [
+ textCell(l.LogID, true), textCell(l.At, true), textCell(l.Email), textCell(l.ActorType),
+ textCell(l.Action), textCell(l.EntityType), textCell(l.EntityID, true), textCell(l.Details)
+ ];
+ })));
+ });
 }
 
 function renderUpcoming() {
-  var host = el('viewHost');
-  clear(host);
-  var c = card(t('upcomingTitle'));
-  var msg = make('div', 'msg hidden');
-  c.appendChild(msg);
-  var body = make('div');
-  c.appendChild(body);
-  host.appendChild(c);
-  api('reports.upcoming', {}).then(function (res) {
-    if (!res || !res.ok) { setMsg(msg, errorText(res && res.code)); return; }
-    var list = res.data.devices || [];
-    if (!list.length) { body.appendChild(make('p', 'sub', t('stateOk'))); return; }
-    body.appendChild(table([t('assetTag'), t('model'), t('serial'), t('nextCal'), t('status')],
-      list.map(function (d) {
-        var td = make('td');
-        td.appendChild(make('span', calClass(d), calLabel(d)));
-        return [
-          textCell(d.AssetTag || d.DeviceID),
-          textCell((d.Manufacturer ? d.Manufacturer + ' ' : '') + (d.Model || '')),
-          textCell(d.SerialNumber, true),
-          textCell(d.NextCalibrationDate, true),
-          td
-        ];
-      })));
-  });
+ var host = el('viewHost');
+ clear(host);
+ var c = card(t('upcomingTitle'));
+ var msg = make('div', 'msg hidden');
+ c.appendChild(msg);
+ var body = make('div');
+ c.appendChild(body);
+ host.appendChild(c);
+ api('reports.upcoming', {}).then(function (res) {
+ if (!res || !res.ok) { setMsg(msg, errorText(res && res.code)); return; }
+ var list = res.data.devices || [];
+ if (!list.length) { body.appendChild(make('p', 'sub', t('stateOk'))); return; }
+ body.appendChild(table([t('assetTag'), t('model'), t('serial'), t('nextCal'), t('status')],
+ list.map(function (d) {
+ var td = make('td');
+ td.appendChild(make('span', calClass(d), calLabel(d)));
+ return [
+ textCell(d.AssetTag || d.DeviceID),
+ textCell((d.Manufacturer ? d.Manufacturer + ' ' : '') + (d.Model || '')),
+ textCell(d.SerialNumber, true),
+ textCell(d.NextCalibrationDate, true),
+ td
+ ];
+ })));
+ });
 }
 
 /* ----------------------------------- boot --------------------------------- */
