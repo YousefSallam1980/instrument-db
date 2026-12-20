@@ -667,7 +667,7 @@ function renderHandoverForm(openCal) {
             renderCompleteForm({ ReceiptDate: optionalReceipt, ReceiptNumber: rv });
           });
         } else {
-          state.view = 'devices';
+          state.view = (state.user && state.user.role === 'Admin') ? 'alldevices' : 'devices';
           route();
         }
       } else {
