@@ -810,17 +810,18 @@ function renderAddDeviceForm() {
     });
   });
 
-  if (!projectSel) return;
-  api('project.list', {}).then(function (res) {
-    var list = (res && res.ok && res.data.projects) || [];
-    list.forEach(function (pr) {
-      if (pr.Status !== 'Open') return;
-      if (state.user.role !== 'Admin' && pr.IsStore) return;
-      var o = make('option', '', pr.ProjectID + ' — ' + pr.ProjectName);
-      o.value = pr.ProjectID;
-      projectSel.appendChild(o);
+  if (projectSel) {
+    api('project.list', {}).then(function (res) {
+      var list = (res && res.ok && res.data.projects) || [];
+      list.forEach(function (pr) {
+        if (pr.Status !== 'Open') return;
+        if (state.user.role !== 'Admin' && pr.IsStore) return;
+        var o = make('option', '', pr.ProjectID + ' — ' + pr.ProjectName);
+        o.value = pr.ProjectID;
+        projectSel.appendChild(o);
+      });
     });
-  });
+  }
 
   save.addEventListener('click', function () {
     var payload = { DeviceType: typeSel.value };
