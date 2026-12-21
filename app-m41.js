@@ -706,9 +706,6 @@ function listActions(host, title, base) {
 function printAction(host, title) {
   var row = make('div', 'row list-actions no-print');
   row.appendChild(btn(t('printPdf'), 'ghost sm', function () { printPage(host, title); }));
-  var tbl = host.querySelector('table');
-  if (tbl && tbl.parentNode === host) host.insertBefore(row, tbl);
-  else host.appendChild(row);
   return row;
 }
 
@@ -856,7 +853,7 @@ function renderMyDevices() {
         });
       })));
     bar.apply();
-    body.appendChild(listActions(body, t('myDevices'), 'my-devices'));
+    listActions(body, t('myDevices'), 'my-devices');
     try { performance.mark('idb:data'); } catch (e) {}
   });
 }
@@ -940,7 +937,7 @@ function renderDeviceMovements(panel, d) {
         return tr;
       })));
     bar.apply();
-    body.appendChild(listActions(body, t('movementsTab'), 'device-' + d.SerialNumber));
+    listActions(body, t('movementsTab'), 'device-' + d.SerialNumber);
   });
 }
 
@@ -1638,7 +1635,7 @@ function renderAllDevices() {
       });
       body.appendChild(table([t('serial'), t('company'), t('custodian'), t('model'), t('status'), t('nextCal'), t('project'), t('actions')], rows));
       bar.apply();
-      body.appendChild(listActions(body, t('allDevices'), 'devices'));
+      listActions(body, t('allDevices'), 'devices');
       try { performance.mark('idb:data'); } catch (e) {}
     });
   }
@@ -1744,7 +1741,7 @@ function renderProjects() {
       });
       body.appendChild(table([t('project'), t('projectName'), t('status'), t('lead'), t('openedAt'), t('closedAt'), t('actions')], rows));
       bar.apply();
-      body.appendChild(listActions(body, t('navProjects'), 'projects'));
+      listActions(body, t('navProjects'), 'projects');
     });
   }
 }
@@ -1829,7 +1826,7 @@ function renderTransfers() {
       body.appendChild(table([t('requestId'), t('device'), t('from'), t('to'), t('state'), t('requestedBy'),
         t('requestReason'), t('decisionNote'), t('actions')], rows));
       bar.apply();
-      body.appendChild(listActions(body, t('navTransfers'), 'transfers'));
+      listActions(body, t('navTransfers'), 'transfers');
       });
     });
   }
@@ -1877,7 +1874,7 @@ function renderMovement() {
           return tr;
         })));
       bar.apply();
-      body.appendChild(listActions(body, t('navMovement'), 'movements'));
+      listActions(body, t('navMovement'), 'movements');
     });
   });
 }
@@ -1923,7 +1920,7 @@ function renderAudit() {
         return tr;
       })));
     bar.apply();
-    body.appendChild(listActions(body, t('navAudit'), 'audit'));
+    listActions(body, t('navAudit'), 'audit');
   });
 }
 
@@ -1972,7 +1969,7 @@ function renderUpcoming() {
         return tr;
       })));
     bar.apply();
-    body.appendChild(listActions(body, t('upcomingTitle'), 'upcoming'));
+    listActions(body, t('upcomingTitle'), 'upcoming');
   });
 }
 
