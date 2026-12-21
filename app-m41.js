@@ -706,6 +706,9 @@ function listActions(host, title, base) {
 function printAction(host, title) {
   var row = make('div', 'row list-actions no-print');
   row.appendChild(btn(t('printPdf'), 'ghost sm', function () { printPage(host, title); }));
+  var tbl = host.querySelector('table');
+  if (tbl && tbl.parentNode === host) host.insertBefore(row, tbl);
+  else host.appendChild(row);
   return row;
 }
 
