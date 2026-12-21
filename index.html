@@ -238,6 +238,14 @@
   [dir="ltr"] thead th, [dir="ltr"] tbody td,
   [dir="ltr"] .inline-form label,
   [dir="ltr"] input, [dir="ltr"] select, [dir="ltr"] textarea { text-align: left; }
+
+  /* First-frame loading state: a spinner bar and skeleton rows while the first call runs. */
+  .loading { display: flex; align-items: center; gap: 10px; padding: 10px 2px 14px; color: var(--muted); font-size: 13px; }
+  .spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: idbspin .8s linear infinite; display: inline-block; }
+  @keyframes idbspin { to { transform: rotate(360deg); } }
+  .skel { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--subtle), var(--line), var(--subtle)); background-size: 200% 100%; animation: idbskel 1.2s ease-in-out infinite; }
+  @keyframes idbskel { 0% { background-position: 0 0; } 100% { background-position: -200% 0; } }
+  #refreshPill { margin-inline-start: 8px; }
 </style>
 </head>
 <body>
@@ -274,6 +282,6 @@
 </main>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="app-m32.js?v=m32"></script>
+<script src="app-m33.js?v=m33"></script>
 </body>
 </html>
