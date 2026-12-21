@@ -258,6 +258,26 @@
   .field.inline .sub { grid-column: 1 / -1; margin: 0; }
   .list-bar .count { color: var(--muted); font-size: 12px; margin-inline-start: auto; }
   .inline-form label .k { white-space: nowrap; }
+
+  /* Export and print: the buttons never print; the print sheet keeps borders and the page direction. */
+  .print-only { display: none; }
+  @media print {
+    @page { margin: 14mm; }
+    header.appbar, #appCard, #signinCard, footer, nav.tabs, .tabs, .inline-form,
+    .list-actions, .no-print, button, input, select, textarea { display: none !important; }
+    body { background: #fff; color: #000; }
+    main { max-width: none; padding: 0; }
+    .card { box-shadow: none; border: 0; padding: 0; margin: 0; }
+    .card h2 { font-size: 13pt; margin: 0 0 6px; }
+    .print-only { display: block !important; font-size: 11pt; font-weight: 700; margin: 0 0 8px; }
+    table, table.grid { width: 100%; border-collapse: collapse; font-size: 10pt; }
+    table.grid th, table.grid td, thead th, tbody td {
+      border: 1px solid #777 !important; padding: 4px 6px !important; color: #000 !important; background: #fff !important;
+    }
+    thead th { font-weight: 700; }
+    tr, td, th { page-break-inside: avoid; }
+    .chip { border: 1px solid #777 !important; background: #fff !important; color: #000 !important; }
+  }
   @media (max-width: 640px) {
     .field.inline { grid-template-columns: 1fr; }
     .inline-form label { flex-direction: column; align-items: stretch; }
@@ -269,7 +289,7 @@
   <div class="brand" id="brand">Instrument DB <small id="brandSub"></small></div>
   <div class="spacer"></div>
   <button class="ghost" id="langBtn" type="button" aria-label="Language">EN</button>
-  <button class="ghost" id="themeBtn" type="button" aria-label="Theme">â</button>
+  <button class="ghost" id="themeBtn" type="button" aria-label="Theme">Ã¢ÂÂ</button>
 </header>
 
 <main>
@@ -298,6 +318,6 @@
 </main>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="app-m40.js?v=m40"></script>
+<script src="app-m41.js?v=m41"></script>
 </body>
 </html>
