@@ -697,6 +697,9 @@ function listActions(host, title, base) {
   var row = make('div', 'row list-actions no-print');
   row.appendChild(btn(t('exportCsv'), 'ghost sm', function () { exportCsv(host, base); }));
   row.appendChild(btn(t('printPdf'), 'ghost sm', function () { printPage(host, title); }));
+  var tbl = host.querySelector('table');
+  if (tbl && tbl.parentNode === host) host.insertBefore(row, tbl);
+  else host.appendChild(row);
   return row;
 }
 
