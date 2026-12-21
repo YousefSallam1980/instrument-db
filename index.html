@@ -246,6 +246,21 @@
   .skel { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--subtle), var(--line), var(--subtle)); background-size: 200% 100%; animation: idbskel 1.2s ease-in-out infinite; }
   @keyframes idbskel { 0% { background-position: 0 0; } 100% { background-position: -200% 0; } }
   #refreshPill { margin-inline-start: 8px; }
+
+  /* Release B: every form field sits on one line - the label at the start edge and the
+     input beside it. The label wraps its input in the markup, so the row is a flex/grid row. */
+  .inline-form { align-items: center; }
+  .inline-form label { flex-direction: row; align-items: center; gap: 8px; }
+  .inline-form label > input, .inline-form label > select, .inline-form label > textarea { flex: 1 1 auto; min-width: 0; }
+  .field.inline { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 6px 14px; }
+  .field.inline .k { white-space: nowrap; }
+  .field.inline .v { grid-column: 1 / -1; }
+  .field.inline .sub { grid-column: 1 / -1; margin: 0; }
+  .list-bar .count { color: var(--muted); font-size: 12px; margin-inline-start: auto; }
+  @media (max-width: 640px) {
+    .field.inline { grid-template-columns: 1fr; }
+    .inline-form label { flex-direction: column; align-items: stretch; }
+  }
 </style>
 </head>
 <body>
@@ -282,6 +297,6 @@
 </main>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="app-m38.js?v=m38"></script>
+<script src="app-m39.js?v=m39"></script>
 </body>
 </html>
