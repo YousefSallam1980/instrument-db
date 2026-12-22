@@ -2047,6 +2047,12 @@ function renderProjects() {
   nameLabel.appendChild(nameInput);
   var leadLabel = make('label', '', t('lead'));
   var leadSelect = make('select', '');
+  /* A project can be created with no lead: the empty choice is first and selected,
+     and the create call then sends no LeadEmail at all. */
+  var noLeadOpt = make('option', '', t('noLead'));
+  noLeadOpt.value = '';
+  noLeadOpt.selected = true;
+  leadSelect.appendChild(noLeadOpt);
   leadLabel.appendChild(leadSelect);
   form.appendChild(nameLabel);
   form.appendChild(leadLabel);
