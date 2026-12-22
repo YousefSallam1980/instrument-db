@@ -1862,19 +1862,8 @@ function renderAllDevices() {
   c.appendChild(summary);
   var toolsRow = make('div', 'row');
   toolsRow.appendChild(btn(t('addDevice'), 'primary sm', function () { renderAddDeviceForm(); }));
-  if (state.user && state.user.role === 'Admin') {
-    toolsRow.appendChild(btn(t('seedTestBtn'), 'ghost sm', function () {
-      api('data.seedTest', {}).then(function (r) {
-        if (r && r.ok) { setMsg(msg, t('testSeeded'), true); load(); } else { setMsg(msg, errorText(r && r.code)); }
-      });
-    }));
-    toolsRow.appendChild(btn(t('resetDummyBtn'), 'danger sm', function () {
-      if (!window.confirm(t('confirmReset'))) return;
-      api('data.resetDummy', {}).then(function (r) {
-        if (r && r.ok) { setMsg(msg, t('testReset'), true); load(); } else { setMsg(msg, errorText(r && r.code)); }
-      });
-    }));
-  }
+  /* The two test-data buttons are gone from the UI on purpose: the API actions
+     (data.seedTest / data.resetDummy) still exist, they are just not reachable here. */
   c.appendChild(toolsRow);
   var msg = make('div', 'msg hidden');
   c.appendChild(msg);
