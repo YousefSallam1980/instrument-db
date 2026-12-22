@@ -282,6 +282,28 @@
     .field.inline { grid-template-columns: 1fr; }
     .inline-form label { flex-direction: column; align-items: stretch; }
   }
+  /* List heading line: the title and the export/print buttons share one row. */
+  .card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; }
+  .card-head h2 { margin: 0; }
+  .card-head .list-actions { margin: 0; }
+  .row.summary { margin: 2px 0 10px; }
+  /* Account block: the project sits under the email, the connection state under the button. */
+  .who-block { display: flex; flex-direction: column; gap: 2px; }
+  .who-sub { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .signout-block { display: flex; flex-direction: column; gap: 4px; }
+  .conn { font-size: 11.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .conn::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+  .conn.ok { color: var(--ok); }
+  .conn.bad { color: var(--danger); }
+  .conn.wait { color: var(--muted); }
+  /* Device status words in his colours: green, blue, orange, red. */
+  .chip.st-on { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+  .chip.st-move { color: #2563eb; border-color: color-mix(in srgb, #2563eb 40%, transparent); background: color-mix(in srgb, #2563eb 10%, transparent); }
+  .chip.st-vendor { color: #ea580c; border-color: color-mix(in srgb, #ea580c 40%, transparent); background: color-mix(in srgb, #ea580c 10%, transparent); }
+  .chip.st-off { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+  .chip.st-station { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+  [data-theme="dark"] .chip.st-move { color: #60a5fa; border-color: color-mix(in srgb, #60a5fa 45%, transparent); }
+  [data-theme="dark"] .chip.st-vendor { color: #fb923c; border-color: color-mix(in srgb, #fb923c 45%, transparent); }
 </style>
 </head>
 <body>
@@ -289,7 +311,7 @@
   <div class="brand" id="brand">Instrument DB <small id="brandSub"></small></div>
   <div class="spacer"></div>
   <button class="ghost" id="langBtn" type="button" aria-label="Language">EN</button>
-  <button class="ghost" id="themeBtn" type="button" aria-label="Theme">ÃÂ¢ÃÂÃÂ</button>
+  <button class="ghost" id="themeBtn" type="button" aria-label="Theme">◐</button>
 </header>
 
 <main>
@@ -302,10 +324,16 @@
 
   <section class="card hidden" id="appCard">
     <div class="row" style="margin-top:0">
-      <div class="who" id="whoami"></div>
+      <div class="who-block">
+        <div class="who" id="whoami"></div>
+        <div class="who-sub hidden" id="projectLine"></div>
+      </div>
       <span class="badge" id="roleBadge"></span>
       <div class="spacer"></div>
-      <button class="ghost" id="signOutBtn" type="button"></button>
+      <div class="signout-block">
+        <button class="ghost" id="signOutBtn" type="button"></button>
+        <div class="conn wait" id="connStatus"></div>
+      </div>
     </div>
   </section>
 
@@ -318,6 +346,6 @@
 </main>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="app-m42.js?v=m42"></script>
+<script src="app-m43.js?v=m43"></script>
 </body>
 </html>
