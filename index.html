@@ -150,6 +150,8 @@
   #g_a11y_announcement { position: fixed !important; left: -10000px !important; }
   /* Long values in a log cell: clipped to a fixed width, full value in the tooltip. */
   .tbl-scroll table.grid td .clipv { display: block; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Columns kept in the table for the exports but not shown on screen. */
+  table.grid .colhide { display: none !important; }
   table.grid { width: 100%; border-collapse: collapse; font-size: 14px; }
   table.grid th, table.grid td {
     text-align: start;
@@ -283,6 +285,9 @@
     main { max-width: none; padding: 0; }
     .card { box-shadow: none; border: 0; padding: 0; margin: 0; }
     .tbl-scroll { overflow: visible !important; }
+    /* Print keeps the hidden columns (the PDF is a full record) and drops the empty filter row. */
+    table.grid .colhide { display: table-cell !important; }
+    tr.cfilters { display: none !important; }
     .card h2 { font-size: 13pt; margin: 0 0 6px; }
     .print-only { display: block !important; font-size: 11pt; font-weight: 700; margin: 0 0 8px; }
     table, table.grid { width: 100%; border-collapse: collapse; font-size: 10pt; }
@@ -361,6 +366,6 @@
 </main>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="app-m55.js?v=m55"></script>
+<script src="app-m56.js?v=m56"></script>
 </body>
 </html>
