@@ -145,6 +145,8 @@
   /* A table wider than the card scrolls inside it instead of running past the card edge. */
   .tbl-scroll { overflow-x: auto; max-width: 100%; }
   .tbl-scroll table.grid { min-width: 100%; }
+  /* Long values in a log cell: clipped to a fixed width, full value in the tooltip. */
+  .tbl-scroll table.grid td .clipv { display: block; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   table.grid { width: 100%; border-collapse: collapse; font-size: 14px; }
   table.grid th, table.grid td {
     text-align: start;
@@ -356,6 +358,6 @@
 </main>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="app-m54.js?v=m54"></script>
+<script src="app-m55.js?v=m55"></script>
 </body>
 </html>
