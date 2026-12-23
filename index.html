@@ -293,6 +293,18 @@
   .msg.error { color: var(--danger); background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
   .msg.ok { color: var(--ok); background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 30%, transparent); }
 
+  /* date fields: Chrome draws an empty date input as mm/dd/yyyy whatever the page language is,
+     so an Arabic day/month/year hint stands in for it until the field has a value or focus. */
+  .datefield { position: relative; display: flex; flex: 1 1 auto; min-width: 0; }
+  .datefield > input { flex: 1 1 auto; min-width: 0; }
+  .datefield.is-empty:not(.is-focus) > input::-webkit-datetime-edit { color: transparent; }
+  .datefield.is-empty:not(.is-focus)::after {
+    content: "يوم / شهر / سنة";
+    position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--faint); font-size: var(--fs-sm); font-weight: 600;
+    pointer-events: none; white-space: nowrap;
+  }
+
   /* ---------------- account bar ---------------- */
   .who-block { display: flex; flex-direction: column; gap: 1px; }
   .who { font-size: var(--fs); color: var(--muted); display: flex; align-items: center; gap: var(--sp-2); }
@@ -427,6 +439,6 @@
 </main>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="app-m57.js?v=m57"></script>
+<script src="app-m58.js?v=m58"></script>
 </body>
 </html>
