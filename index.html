@@ -297,10 +297,18 @@
      so an Arabic day/month/year hint stands in for it until the field has a value or focus. */
   .datefield { position: relative; display: flex; flex: 1 1 auto; min-width: 0; }
   .datefield > input { flex: 1 1 auto; min-width: 0; }
-  .datefield.is-empty:not(.is-focus) > input::-webkit-datetime-edit { color: transparent; }
+  .datefield > .datefield-show {
+    position: absolute; inset-inline-end: 30px; top: 50%; transform: translateY(-50%);
+    color: var(--ink); font-size: var(--fs); font-variant-numeric: tabular-nums;
+    direction: ltr; pointer-events: none; white-space: nowrap;
+  }
+  /* while the field is empty or focused the native control speaks for itself */
+  .datefield.is-empty > .datefield-show, .datefield.is-focus > .datefield-show { display: none; }
+  .datefield.is-empty:not(.is-focus) > input::-webkit-datetime-edit,
+  .datefield:not(.is-empty):not(.is-focus) > input::-webkit-datetime-edit { color: transparent; }
   .datefield.is-empty:not(.is-focus)::after {
     content: "يوم / شهر / سنة";
-    position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%);
+    position: absolute; inset-inline-end: 30px; top: 50%; transform: translateY(-50%);
     color: var(--faint); font-size: var(--fs-sm); font-weight: 600;
     pointer-events: none; white-space: nowrap;
   }
@@ -439,6 +447,6 @@
 </main>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="app-m58.js?v=m58"></script>
+<script src="app-m58.js?v=m58b"></script>
 </body>
 </html>
