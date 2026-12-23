@@ -231,16 +231,17 @@
     display: flex; gap: 4px; flex-wrap: wrap; margin: 0 0 var(--sp-4);
     padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
   }
-  button.tab {
+  #nav button, button.tab {
     font: inherit; font-size: var(--fs); font-weight: 600; cursor: pointer;
     background: transparent; border: 1px solid transparent; border-radius: var(--r);
     padding: 8px 15px; color: var(--muted);
   }
-  button.tab:hover:not([disabled]) { color: var(--ink); background: var(--surface-2); }
-  button.tab.active {
-    color: var(--accent); background: var(--accent-soft); border-color: var(--accent-line); font-weight: 800;
+  #nav button:hover:not([disabled]), button.tab:hover:not([disabled]) { color: var(--ink); background: var(--surface-2); }
+  #nav button.active, button.tab.active {
+    color: var(--accent); background: var(--accent-soft); border-color: var(--accent-line);
+    border-bottom-color: var(--accent-line); font-weight: 800;
   }
-  button.tab[disabled] { opacity: .45; cursor: not-allowed; }
+  #nav button[disabled], button.tab[disabled] { opacity: .45; cursor: not-allowed; }
   .tab-panel { padding-top: var(--sp-1); }
 
   /* ---------------- phones ---------------- */
@@ -249,7 +250,7 @@
     /* Tabs scroll sideways in one row instead of stacking into three. */
     .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
-    button.tab { flex: 0 0 auto; }
+    #nav button, button.tab { flex: 0 0 auto; }
     .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     /* 16px keeps iOS from zooming the page when a field takes focus. */
     input, select, textarea { font-size: 16px; }
@@ -383,10 +384,6 @@
   #refreshPill { margin-inline-start: 8px; }
   footer { color: var(--faint); font-size: var(--fs-sm); text-align: center; padding: var(--sp-3) 0 28px; }
   footer .ver { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--sp-3); margin: 0 0 var(--sp-4); }
-  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px 16px; }
-  .kpi .lbl { font-size: var(--fs-xs); color: var(--muted); font-weight: 700; }
-  .kpi .val { font-size: var(--fs-xl); font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
   .print-only { display: none; }
 
   /* ---------------- direction ---------------- */
