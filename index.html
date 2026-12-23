@@ -142,6 +142,9 @@
     font-weight: 700;
   }
   .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  /* A table wider than the card scrolls inside it instead of running past the card edge. */
+  .tbl-scroll { overflow-x: auto; max-width: 100%; }
+  .tbl-scroll table.grid { min-width: 100%; }
   table.grid { width: 100%; border-collapse: collapse; font-size: 14px; }
   table.grid th, table.grid td {
     text-align: start;
@@ -274,6 +277,7 @@
     body { background: #fff; color: #000; }
     main { max-width: none; padding: 0; }
     .card { box-shadow: none; border: 0; padding: 0; margin: 0; }
+    .tbl-scroll { overflow: visible !important; }
     .card h2 { font-size: 13pt; margin: 0 0 6px; }
     .print-only { display: block !important; font-size: 11pt; font-weight: 700; margin: 0 0 8px; }
     table, table.grid { width: 100%; border-collapse: collapse; font-size: 10pt; }
@@ -352,6 +356,6 @@
 </main>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="app-m53.js?v=m53"></script>
+<script src="app-m54.js?v=m54"></script>
 </body>
 </html>
