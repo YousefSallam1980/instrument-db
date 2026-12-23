@@ -1044,7 +1044,16 @@ function decorateDates(root) {
     inp.parentNode.insertBefore(box, inp);
     box.appendChild(inp);
     if (!inp.getAttribute('lang')) inp.setAttribute('lang', 'ar-EG');
-    function sync() { box.classList.toggle('is-empty', !inp.value); }
+    var show = make('span', 'datefield-show');
+    box.appendChild(show);
+    function dmy(iso) {
+      var p = String(iso || '').split('-');
+      return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : '';
+    }
+    function sync() {
+      box.classList.toggle('is-empty', !inp.value);
+      show.textContent = dmy(inp.value);
+    }
     ['input', 'change', 'blur'].forEach(function (ev) {
       inp.addEventListener(ev, function () { box.classList.remove('is-focus'); sync(); });
     });
