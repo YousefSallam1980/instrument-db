@@ -165,6 +165,22 @@
   .row { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
   .row + .row { margin-top: var(--sp-3); }
   .row.summary { margin: 2px 0 var(--sp-3); }
+  /* Summary tiles: one number per card, big and tabular so they line up. */
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); margin: var(--sp-2) 0 var(--sp-4); }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+    padding: 13px 16px; box-shadow: var(--shadow-sm);
+    border-inline-start: 3px solid var(--accent);
+  }
+  .kpi .lbl { display: block; color: var(--muted); font-size: var(--fs-sm); font-weight: 700; }
+  .kpi .val {
+    display: block; margin-top: 2px; font-size: var(--fs-xl); line-height: 1.25;
+    font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+  }
+  .kpi.warn { border-inline-start-color: var(--warn); }
+  .kpi.warn .val { color: var(--warn); }
+  .kpi.info { border-inline-start-color: var(--info); }
+  .kpi.info .val { color: var(--info); }
 
   /* ---------------- chips / badges ---------------- */
   .badge, .chip {
@@ -210,16 +226,35 @@
   }
   nav.tabs button:hover { color: var(--ink); background: var(--surface-2); }
   nav.tabs button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 800; background: transparent; }
-  .tabs { display: flex; gap: 2px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin: 0 0 var(--sp-4); }
+  /* Segmented bar: one pill container, the active tab filled, the rest quiet. */
+  .tabs {
+    display: flex; gap: 4px; flex-wrap: wrap; margin: 0 0 var(--sp-4);
+    padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+  }
   button.tab {
     font: inherit; font-size: var(--fs); font-weight: 600; cursor: pointer;
-    background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
-    padding: 9px 14px; margin-bottom: -1px; color: var(--muted);
+    background: transparent; border: 1px solid transparent; border-radius: var(--r);
+    padding: 8px 15px; color: var(--muted);
   }
   button.tab:hover:not([disabled]) { color: var(--ink); background: var(--surface-2); }
-  button.tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 800; }
+  button.tab.active {
+    color: var(--accent); background: var(--accent-soft); border-color: var(--accent-line); font-weight: 800;
+  }
   button.tab[disabled] { opacity: .45; cursor: not-allowed; }
   .tab-panel { padding-top: var(--sp-1); }
+
+  /* ---------------- phones ---------------- */
+  @media screen and (max-width: 640px) {
+    .brand small { display: none; }
+    /* Tabs scroll sideways in one row instead of stacking into three. */
+    .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    button.tab { flex: 0 0 auto; }
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* 16px keeps iOS from zooming the page when a field takes focus. */
+    input, select, textarea { font-size: 16px; }
+    .kpi .val { font-size: var(--fs-lg); }
+  }
 
   /* ---------------- tables ---------------- */
   .tbl-scroll { overflow: auto; max-width: 100%; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
@@ -447,6 +482,6 @@
 </main>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="app-m58.js?v=m58b"></script>
+<script src="app-m59.js?v=m59"></script>
 </body>
 </html>
