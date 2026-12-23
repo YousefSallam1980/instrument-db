@@ -153,6 +153,12 @@
   table.grid tr:last-child td { border-bottom: none; }
   table.grid tr.rowlink { cursor: pointer; }
   table.grid tr.rowlink:hover { background: var(--accent-soft); }
+  table.grid tr.cfilters th { padding: 3px 4px; background: var(--subtle); border-bottom: 1px solid var(--line); }
+  table.grid tr.cfilters .cf {
+    width: 100%; min-width: 54px; box-sizing: border-box; font-size: 11px;
+    padding: 2px 4px; height: 26px; border-radius: 6px;
+  }
+  table.grid tbody tr.cfx-hide { display: none; }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
   .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 18px; margin-top: 8px; }
   .field { display: flex; flex-direction: column; gap: 4px; }
@@ -346,6 +352,6 @@
 </main>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="app-m45.js?v=m45"></script>
+<script src="app-m46.js?v=m46"></script>
 </body>
 </html>
